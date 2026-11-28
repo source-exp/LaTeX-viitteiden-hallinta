@@ -199,12 +199,43 @@ def validate_conference_article_data(form):
     return conference_article, None
 
 
+def sort_references(references, sort_by, sort_order):
+    """Sort merged search results consistently with the database route."""
+    def sort_key(reference):
+        value = reference.get(sort_by)
+        if value is None:
+            return (1, "")
+        if sort_by in {"id", "year"}:
+            try:
+                return (0, int(value))
+            except (TypeError, ValueError):
+                return (1, "")
+        if isinstance(value, str):
+            return (0, value.casefold())
+        return (0, str(value))
+
+    return sorted(
+        references,
+        key=sort_key,
+        reverse=sort_order == "desc",
+    )
+
+
 @app.route('/')
 def index():
     query = flask.request.args.get("q", "").strip()
     author = flask.request.args.get("author", "").strip()
     title = flask.request.args.get("title", "").strip()
     year = flask.request.args.get("year", "").strip()
+    sort_by = flask.request.args.get("sort_by", "id").strip()
+    sort_order = flask.request.args.get("sort_order", "desc").strip().lower()
+
+    sortable_columns = {"id", "cite_key", "author", "title", "year"}
+    if sort_by not in sortable_columns:
+        sort_by = "id"
+    if sort_order not in {"asc", "desc"}:
+        sort_order = "desc"
+
     articles = []
     conference_articles = []
 
@@ -218,30 +249,66 @@ def index():
         for search_function, reference_type in search_functions:
             results = {}
             for result in (
-                search_function(author=query),
-                search_function(title=query),
+                search_function(
+                    author=query,
+                    sort_by=sort_by,
+                    sort_order=sort_order,
+                ),
+                search_function(
+                    title=query,
+                    sort_by=sort_by,
+                    sort_order=sort_order,
+                ),
             ):
                 for reference in result:
                     results[reference["id"]] = reference
             if query.isdigit():
-                for reference in search_function(year=query):
+                for reference in search_function(
+                    year=query,
+                    sort_by=sort_by,
+                    sort_order=sort_order,
+                ):
                     results[reference["id"]] = reference
-            found[reference_type] = sorted(
-                results.values(), key=lambda reference: reference["id"], reverse=True
+            found[reference_type] = sort_references(
+                results.values(),
+                sort_by,
+                sort_order,
             )
         books = found["books"]
         articles = found["articles"]
         conference_articles = found["conference_articles"]
     elif author or title or year:
-        books = search_books(author=author, title=title, year=year)
-        articles = search_articles(author=author, title=title, year=year)
+        books = search_books(
+            author=author,
+            title=title,
+            year=year,
+            sort_by=sort_by,
+            sort_order=sort_order,
+        )
+        articles = search_articles(
+            author=author,
+            title=title,
+            year=year,
+            sort_by=sort_by,
+            sort_order=sort_order,
+        )
         conference_articles = search_conference_articles(
-            author=author, title=title, year=year
+            author=author,
+            title=title,
+            year=year,
+            sort_by=sort_by,
+            sort_order=sort_order,
         )
     else:
-        books = get_all()
-        articles = get_all_articles()
-        conference_articles = get_all_conference_articles()
+        books = get_all(sort_by=sort_by, sort_order=sort_order)
+        articles = get_all_articles(
+            sort_by=sort_by,
+            sort_order=sort_order,
+        )
+        conference_articles = get_all_conference_articles(
+            sort_by=sort_by,
+            sort_order=sort_order,
+        )
     references = {
         "book": list(books),
         "article": list(articles),
@@ -252,6 +319,8 @@ def index():
         "index.html",
         references=references,
         query=query,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
 
 @app.route("/books/new")
