@@ -70,7 +70,7 @@
                     <td>{{ book.year }}</td>
                     <td>{{ book.publisher }}</td>
                     <td>
-                        <a href="/books/{{ book.id }}/edit?type=book">Muokkaa</a>
+                        <a href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
                         <form action="/books/{{ book.id }}/delete?type=book" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit">Poista</button>
@@ -87,7 +87,7 @@
                     <td>{{ article.year }}</td>
                     <td>{{ article.journal }}{% if article.volume %}, {{ article.volume }}{% endif %}{% if article.number %}({{ article.number }}){% endif %}{% if article.pages %}, {{ article.pages }}{% endif %}</td>
                     <td>
-                        <a href="/books/{{ article.id }}/edit?type=article">Muokkaa</a>
+                        <a href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
                         <form action="/books/{{ article.id }}/delete?type=article" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit">Poista</button>
@@ -104,7 +104,7 @@
                     <td>{{ conference_article.year }}</td>
                     <td>{{ conference_article.booktitle }}</td>
                     <td>
-                        <a href="/books/{{ conference_article.id }}/edit?type=conference_article">Muokkaa</a>
+                        <a href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
                         <form action="/books/{{ conference_article.id }}/delete?type=conference_article" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit">Poista</button>
