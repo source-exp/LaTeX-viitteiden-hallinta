@@ -20,6 +20,20 @@
             <input id="search" name="q" type="search"
                    value="{{ query if query else '' }}" placeholder="Hakusana">
             <button type="submit">Hae</button>
+            <label for="sort_by">Lajittele</label>
+            <select id="sort_by" name="sort_by">
+                <option value="id" {% if sort_by == "id" %}selected{% endif %}>Lisäysjärjestys</option>
+                <option value="cite_key" {% if sort_by == "cite_key" %}selected{% endif %}>Viiteavain</option>
+                <option value="author" {% if sort_by == "author" %}selected{% endif %}>Tekijä</option>
+                <option value="title" {% if sort_by == "title" %}selected{% endif %}>Nimi</option>
+                <option value="year" {% if sort_by == "year" %}selected{% endif %}>Vuosi</option>
+            </select>
+            <label for="sort_order">Järjestys</label>
+            <select id="sort_order" name="sort_order">
+                <option value="asc" {% if sort_order == "asc" %}selected{% endif %}>Nouseva</option>
+                <option value="desc" {% if sort_order == "desc" %}selected{% endif %}>Laskeva</option>
+            </select>
+            <button type="submit">Järjestä</button>
             {% if query %}
             <a href="/">Tyhjennä haku</a>
             {% endif %}
