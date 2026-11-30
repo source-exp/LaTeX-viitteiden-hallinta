@@ -19,6 +19,7 @@ User story on valmis, kun kaikki seuraavat ehdot täyttyvät:
 - Toteutus, testit ja tarvittavat dokumentaation tai konfiguraation muutokset ovat mukana GitHub-repositoriossa.
 
 - [CI / GitHub Actions](https://github.com/source-exp/LaTeX-viitteiden-hallinta/actions)
+- [Testikattavuusraportti](https://github.com/source-exp/LaTeX-viitteiden-hallinta/actions/workflows/main.yml) (`src/bibtex.py`, viimeisimmän CI-ajon `bibtex-coverage`-artifact)
 - [OKD-sovellus](https://route-ohjelmistotuotanto-lahiopetus-2026-7.ext.okd-cs-test-0.k8s.cs.helsinki.fi)
 
 OKD-deploymentin käyttöönotto on kuvattu tiedostossa
