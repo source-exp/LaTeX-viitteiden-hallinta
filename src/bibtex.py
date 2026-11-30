@@ -7,7 +7,13 @@ def _value(reference, field):
     return getattr(reference, field)
 
 
-def _entry(book) -> str:
+def _has_value(reference, field) -> bool:
+    if isinstance(reference, Mapping):
+        return field in reference
+    return hasattr(reference, field)
+
+
+def _gen_book(book) -> str:
     return f"""@book{{{_value(book, "cite_key")},
     author    = "{_value(book, "author")}",
     title     = "{_value(book, "title")}",
@@ -17,11 +23,11 @@ def _entry(book) -> str:
 """
 
 
-def _article_entry(article) -> str:
+def _gen_article(article) -> str:
     optional_fields = ""
     for field in ("volume", "number", "pages"):
-        value = _value(article, field)
-        if value:
+        if _has_value(article, field):
+            value = _value(article, field)
             optional_fields += f',\n    {field:<9} = "{value}"'
 
     return f"""@article{{{_value(article, "cite_key")},
@@ -33,7 +39,7 @@ def _article_entry(article) -> str:
 """
 
 
-def _conference_article_entry(article) -> str:
+def _gen_conference_article(article) -> str:
     return f"""@inproceedings{{{_value(article, "cite_key")},
     author    = "{_value(article, "author")}",
     title     = "{_value(article, "title")}",
@@ -43,9 +49,19 @@ def _conference_article_entry(article) -> str:
 """
 
 
-def generate(books, articles=(), conference_articles=()) -> str:
+def _dispatch(reference) -> str:
+    # This is stupid and brittle but we can't really do any better without rewriting all of the db code.
+
+    if _has_value(reference, "publisher"):
+        return _gen_book(reference)
+    elif _has_value(reference, "journal"):
+        return _gen_article(reference)
+    elif _has_value(reference, "booktitle"):
+        return _gen_conference_article(reference)
+    else:
+        assert False # Should be unreachable
+
+
+def generate(references) -> str:
     """Create BibTeX entries for books, articles, and conference articles."""
-    entries = list(map(_entry, books))
-    entries.extend(map(_article_entry, articles))
-    entries.extend(map(_conference_article_entry, conference_articles))
-    return "\n".join(entries)
+    return "\n".join(map(_dispatch, references))

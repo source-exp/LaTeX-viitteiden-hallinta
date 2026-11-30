@@ -527,9 +527,7 @@ def generate_bibtex():
     return flask.send_file(
         io.BytesIO(
             bibtex.generate(
-                get_all(),
-                get_all_articles(),
-                get_all_conference_articles(),
+                get_all() + get_all_articles() + get_all_conference_articles()
             ).encode()
         ),
         download_name="viitteet.bib",
