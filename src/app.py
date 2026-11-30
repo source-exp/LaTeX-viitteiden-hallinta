@@ -522,15 +522,31 @@ def update_book(book_id):
     return flask.redirect(flask.url_for("index", **listing_state))
 
 
-@app.route("/bibtex")
-def generate_bibtex():
+def _send_bibtex(bibtex: str, name: str):
     return flask.send_file(
-        io.BytesIO(
-            bibtex.generate(
-                get_all() + get_all_articles() + get_all_conference_articles()
-            ).encode()
-        ),
-        download_name="viitteet.bib",
+        io.BytesIO(bibtex.encode()),
+        download_name=f"{name}.bib",
         as_attachment=True,
         mimetype="application/x-bibtex"
     )
+
+
+@app.route("/bibtex")
+def generate_bibtex():
+    references = get_all() + get_all_articles() + get_all_conference_articles()
+    return _send_bibtex(bibtex.generate(references), "viitteet")
+
+
+def _reference_by_id(type: str, id: int):
+    match type:
+        case "book": return get_by_id(id)
+        case "article": return get_article_by_id(id)
+        case "conference_article": return get_conference_article_by_id(id)
+
+
+@app.route("/bibtex_for/<type>/<int:id>")
+def generate_bibtex_for(type: str, id: int):
+    reference = _reference_by_id(type, id)
+    if reference is None:
+        flask.abort(404)
+    return _send_bibtex(bibtex.generate([reference]), reference.title)
