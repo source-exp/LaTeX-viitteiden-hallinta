@@ -19,6 +19,11 @@
             <label for="search">Hae lähdeviitteitä</label>
             <input id="search" name="q" type="search"
                    value="{{ query if query else '' }}" placeholder="Hakusana">
+            <input type="hidden" name="author" value="{{ listing_state.author }}">
+            <input type="hidden" name="title" value="{{ listing_state.title }}">
+            <input type="hidden" name="year" value="{{ listing_state.year }}">
+            <input type="hidden" name="sort_by" value="{{ sort_by }}">
+            <input type="hidden" name="sort_order" value="{{ sort_order }}">
             <button type="submit">Hae</button>
             {% if query %}
             <a href="/">Tyhjennä haku</a>
@@ -27,6 +32,25 @@
 
         <form action="/" method="get">
             <input type="hidden" name="q" value="{{ query if query else '' }}">
+            <input type="hidden" name="sort_by" value="{{ sort_by }}">
+            <input type="hidden" name="sort_order" value="{{ sort_order }}">
+            <label for="filter_author">Tekijä</label>
+            <input id="filter_author" name="author" type="text"
+                   value="{{ listing_state.author }}">
+            <label for="filter_title">Nimi</label>
+            <input id="filter_title" name="title" type="text"
+                   value="{{ listing_state.title }}">
+            <label for="filter_year">Julkaisuvuosi</label>
+            <input id="filter_year" name="year" type="text"
+                   value="{{ listing_state.year }}">
+            <button type="submit">Suodata</button>
+        </form>
+
+        <form action="/" method="get">
+            <input type="hidden" name="q" value="{{ query if query else '' }}">
+            <input type="hidden" name="author" value="{{ listing_state.author }}">
+            <input type="hidden" name="title" value="{{ listing_state.title }}">
+            <input type="hidden" name="year" value="{{ listing_state.year }}">
             <label for="sort_by">Lajittele</label>
             <select id="sort_by" name="sort_by">
                 <option value="id" {% if sort_by == "id" %}selected{% endif %}>Lisäysjärjestys</option>
