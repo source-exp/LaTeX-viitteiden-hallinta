@@ -522,9 +522,9 @@ def update_book(book_id):
     return flask.redirect(flask.url_for("index", **listing_state))
 
 
-def _send_bibtex(bibtex: str, name: str):
+def _send_bibtex(content: str, name: str):
     return flask.send_file(
-        io.BytesIO(bibtex.encode()),
+        io.BytesIO(content.encode()),
         download_name=f"{name}.bib",
         as_attachment=True,
         mimetype="application/x-bibtex"

@@ -50,16 +50,16 @@ def _gen_conference_article(article) -> str:
 
 
 def _dispatch(reference) -> str:
-    # This is stupid and brittle but we can't really do any better without rewriting all of the db code.
+    # This is stupid and brittle but we can't really do
+    # any better without rewriting all of the db code.
 
     if _has_value(reference, "publisher"):
         return _gen_book(reference)
-    elif _has_value(reference, "journal"):
+    if _has_value(reference, "journal"):
         return _gen_article(reference)
-    elif _has_value(reference, "booktitle"):
+    if _has_value(reference, "booktitle"):
         return _gen_conference_article(reference)
-    else:
-        assert False # Should be unreachable
+    assert False # Should be unreachable
 
 
 def generate(references) -> str:
