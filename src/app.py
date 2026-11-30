@@ -201,28 +201,6 @@ def validate_conference_article_data(form):
     return conference_article, None
 
 
-def sort_references(references, sort_by, sort_order):
-    """Sort merged search results consistently with the database route."""
-    def sort_key(reference):
-        value = reference.get(sort_by)
-        if value is None:
-            return (1, "")
-        if sort_by in {"id", "year"}:
-            try:
-                return (0, int(value))
-            except (TypeError, ValueError):
-                return (1, "")
-        if isinstance(value, str):
-            return (0, value.casefold())
-        return (0, str(value))
-
-    return sorted(
-        references,
-        key=sort_key,
-        reverse=sort_order == "desc",
-    )
-
-
 @app.route('/')
 def index():
     query = flask.request.args.get("q", "").strip()
@@ -249,32 +227,13 @@ def index():
         )
         found = {}
         for search_function, reference_type in search_functions:
-            results = {}
-            for result in (
-                search_function(
-                    author=query,
-                    sort_by=sort_by,
-                    sort_order=sort_order,
-                ),
-                search_function(
-                    title=query,
-                    sort_by=sort_by,
-                    sort_order=sort_order,
-                ),
-            ):
-                for reference in result:
-                    results[reference["id"]] = reference
-            if query.isdigit():
-                for reference in search_function(
-                    year=query,
-                    sort_by=sort_by,
-                    sort_order=sort_order,
-                ):
-                    results[reference["id"]] = reference
-            found[reference_type] = sort_references(
-                results.values(),
-                sort_by,
-                sort_order,
+            found[reference_type] = search_function(
+                query=query,
+                author=author,
+                title=title,
+                year=year,
+                sort_by=sort_by,
+                sort_order=sort_order,
             )
         books = found["books"]
         articles = found["articles"]
