@@ -201,12 +201,42 @@ def validate_conference_article_data(form):
     return conference_article, None
 
 
+def validate_filter_data(author, title, year):
+    """Return an error when a source filter is invalid."""
+    filters = {"author": author, "title": title}
+    if year:
+        filters["year"] = year
+
+    error = validate_field_lengths(filters)
+    if error:
+        return error
+
+    if not year:
+        return None
+
+    try:
+        filter_year = int(year)
+    except ValueError:
+        return "Julkaisuvuoden pitää olla kokonaisluku."
+
+    if filter_year <= 0:
+        return "Julkaisuvuoden pitää olla positiivinen kokonaisluku."
+
+    if filter_year > date.today().year:
+        return (
+            f"Julkaisuvuosi ei voi olla vuotta {date.today().year} myöhempi."
+        )
+
+    return None
+
+
 @app.route('/')
 def index():
     query = flask.request.args.get("q", "").strip()
     author = flask.request.args.get("author", "").strip()
     title = flask.request.args.get("title", "").strip()
     year = flask.request.args.get("year", "").strip()
+    filter_error = validate_filter_data(author, title, year)
     sort_by = flask.request.args.get("sort_by", "id").strip()
     sort_order = flask.request.args.get("sort_order", "desc").strip().lower()
 
@@ -219,7 +249,11 @@ def index():
     articles = []
     conference_articles = []
 
-    if query:
+    if filter_error:
+        books = []
+        articles = []
+        conference_articles = []
+    elif query:
         search_functions = (
             (search_books, "books"),
             (search_articles, "articles"),
@@ -288,6 +322,7 @@ def index():
         sort_by=sort_by,
         sort_order=sort_order,
         listing_state=listing_state,
+        filter_error=filter_error,
     )
 
 @app.route("/books/new")

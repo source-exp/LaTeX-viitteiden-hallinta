@@ -46,6 +46,10 @@
             <button type="submit">Suodata</button>
         </form>
 
+        {% if filter_error %}
+        <p role="alert">{{ filter_error }}</p>
+        {% endif %}
+
         <form action="/" method="get">
             <input type="hidden" name="q" value="{{ query if query else '' }}">
             <input type="hidden" name="author" value="{{ listing_state.author }}">
@@ -138,9 +142,9 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% elif query %}
+        {% elif not filter_error and (query or listing_state.author or listing_state.title or listing_state.year) %}
         <p role="status">Hakutuloksia ei löydy.</p>
-        {% else %}
+        {% elif not filter_error %}
         <p>Ei vielä lisättyjä lähteitä.</p>
         {% endif %}
     </body>
