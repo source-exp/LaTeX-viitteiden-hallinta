@@ -333,11 +333,27 @@ def delete_conference_article(conference_article_id):
 
 def _search_references(
     table, columns, author=None, title=None, year=None,
-    sort_by="id", sort_order="desc",
+    sort_by="id", sort_order="desc", query=None,
 ):
-    """Search one reference table by author, title and year."""
+    """Search a reference table with a free-text query and optional filters."""
     conditions = []
     params = {}
+
+    if query and query.strip():
+        query_value = query.strip()
+        query_conditions = [
+            "LOWER(author) LIKE LOWER(:query)",
+            "LOWER(title) LIKE LOWER(:query)",
+        ]
+        params["query"] = f"%{query_value}%"
+        try:
+            query_year = int(query_value)
+        except ValueError:
+            pass
+        else:
+            query_conditions.append("year = :query_year")
+            params["query_year"] = query_year
+        conditions.append(f"({' OR '.join(query_conditions)})")
 
     if author and author.strip():
         conditions.append("LOWER(author) LIKE LOWER(:author)")
@@ -365,9 +381,10 @@ def _search_references(
 
 
 def search_books(
-    author=None, title=None, year=None, sort_by="id", sort_order="desc"
+    author=None, title=None, year=None, sort_by="id", sort_order="desc",
+    query=None,
 ):
-    """Search books by author, title and year. All filters are combined."""
+    """Search books by free text and optional author, title and year filters."""
     return _search_references(
         "books",
         "id, cite_key, author, title, year, publisher",
@@ -376,13 +393,15 @@ def search_books(
         year,
         sort_by,
         sort_order,
+        query,
     )
 
 
 def search_articles(
-    author=None, title=None, year=None, sort_by="id", sort_order="desc"
+    author=None, title=None, year=None, sort_by="id", sort_order="desc",
+    query=None,
 ):
-    """Search journal articles by author, title and year."""
+    """Search articles by free text and optional author, title and year filters."""
     return _search_references(
         "articles",
         "id, cite_key, author, title, journal, year, volume, number, pages",
@@ -391,13 +410,15 @@ def search_articles(
         year,
         sort_by,
         sort_order,
+        query,
     )
 
 
 def search_conference_articles(
-    author=None, title=None, year=None, sort_by="id", sort_order="desc"
+    author=None, title=None, year=None, sort_by="id", sort_order="desc",
+    query=None,
 ):
-    """Search conference articles by author, title and year."""
+    """Search conference articles by free text and optional field filters."""
     return _search_references(
         "conference_articles",
         "id, cite_key, author, title, year, booktitle",
@@ -406,6 +427,7 @@ def search_conference_articles(
         year,
         sort_by,
         sort_order,
+        query,
     )
 
 if __name__ == "__main__":
