@@ -24,7 +24,7 @@ Reject more than ten tags on one reference
     ...  publisher=Kustantaja
     Fill Text  id=tags
     ...  tag-1,tag-2,tag-3,tag-4,tag-5,tag-6,tag-7,tag-8,tag-9,tag-10,tag-11
-    Click  text="Lisää viite"
+    Click  button[type="submit"]
     Get Text  role=alert  ==  Lähteelle voi lisätä enintään 10 tägiä.
     Go To  http://localhost:5001
     Get Element Count  css=tbody tr:has(td:text-is("too-many-tags"))  ==  0
