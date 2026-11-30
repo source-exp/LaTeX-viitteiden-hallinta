@@ -52,6 +52,8 @@ FIELD_LABELS = {
     "booktitle": "Kirja tai konferenssinimi",
 }
 
+LISTING_STATE_FIELDS = ("q", "author", "title", "year")
+
 
 @app.context_processor
 def inject_current_year():
@@ -314,6 +316,11 @@ def index():
         "article": list(articles),
         "conference_article": list(conference_articles),
     }
+    listing_state = {
+        field: flask.request.args.get(field, "").strip()
+        for field in LISTING_STATE_FIELDS
+    }
+    listing_state.update(sort_by=sort_by, sort_order=sort_order)
 
     return flask.render_template(
         "index.html",
@@ -321,6 +328,7 @@ def index():
         query=query,
         sort_by=sort_by,
         sort_order=sort_order,
+        listing_state=listing_state,
     )
 
 @app.route("/books/new")
@@ -420,10 +428,19 @@ def edit_book(book_id):
 
     if reference is None:
         flask.abort(404)
+    listing_state = {
+        field: flask.request.args.get(field, "").strip()
+        for field in LISTING_STATE_FIELDS
+    }
+    listing_state.update(
+        sort_by=flask.request.args.get("sort_by", "id").strip(),
+        sort_order=flask.request.args.get("sort_order", "desc").strip(),
+    )
     return flask.render_template(
         "edit_book.html",
         book=reference,
         reference_type=reference_type,
+        listing_state=listing_state,
     )
 
 
@@ -431,6 +448,16 @@ def edit_book(book_id):
 @app.route("/books/<int:book_id>/update", methods=["POST"])
 def update_book(book_id):
     """Update an existing reference and redirect to the front page."""
+    listing_state = {
+        field: flask.request.form.get(f"listing_{field}", "").strip()
+        for field in LISTING_STATE_FIELDS
+    }
+    listing_state.update(
+        sort_by=flask.request.form.get("listing_sort_by", "id").strip(),
+        sort_order=flask.request.form.get(
+            "listing_sort_order", "desc"
+        ).strip(),
+    )
     reference_type = (
         flask.request.form.get("reference_type")
         or flask.request.args.get("type")
@@ -457,6 +484,7 @@ def update_book(book_id):
             error="Tuntematon viitteen tyyppi.",
             book=flask.request.form,
             reference_type="book",
+            listing_state=listing_state,
         ), 400
 
     reference = flask.request.form
@@ -476,6 +504,7 @@ def update_book(book_id):
             error=error,
             book=reference,
             reference_type=reference_type,
+            listing_state=listing_state,
         ), 400
 
     try:
@@ -492,10 +521,11 @@ def update_book(book_id):
             error="Viiteavain on jo käytössä.",
             book=reference,
             reference_type=reference_type,
+            listing_state=listing_state,
         ), 400
 
     flask.flash("Viitteen tiedot päivitettiin onnistuneesti.")
-    return flask.redirect("/")
+    return flask.redirect(flask.url_for("index", **listing_state))
 
 
 @app.route("/bibtex")
