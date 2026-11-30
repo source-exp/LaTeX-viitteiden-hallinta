@@ -1,7 +1,91 @@
 <!DOCTYPE html>
+{% macro tag_controls(reference_type, reference) %}
+    <ul class="tags">
+        {% for tag in reference.tags %}
+        <li>
+            <span>{{ tag.name }}</span>
+            <form method="post"
+                  action="{{ url_for('delete_reference_tag', reference_type=reference_type, reference_id=reference.id, tag_id=tag.id, **listing_state) }}">
+                <button type="submit"
+                        aria-label="Poista tägi {{ tag.name }} lähteeltä {{ reference.cite_key }}">
+                    ×
+                </button>
+            </form>
+        </li>
+        {% else %}
+        <li class="empty-tags">Ei tägejä</li>
+        {% endfor %}
+    </ul>
+    {% if reference.tags | length < max_tags_per_reference %}
+    <form class="tag-add" method="post"
+          action="{{ url_for('add_reference_tag', reference_type=reference_type, reference_id=reference.id, **listing_state) }}">
+        <label class="visually-hidden"
+               for="tag-{{ reference_type }}-{{ reference.id }}">
+            Lisää tägi lähteelle {{ reference.cite_key }}
+        </label>
+        <input id="tag-{{ reference_type }}-{{ reference.id }}"
+               name="name" type="text" required>
+        <button type="submit">Lisää tägi</button>
+    </form>
+    {% else %}
+    <p class="tag-limit">
+        Enintään {{ max_tags_per_reference }} tägiä
+    </p>
+    {% endif %}
+{% endmacro %}
 <html>
     <head>
         <title>LaTeX viitteiden hallinta</title>
+        <style>
+            .tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .tags li {
+                align-items: center;
+                border: 1px solid #888;
+                border-radius: 1rem;
+                display: inline-flex;
+                gap: 0.25rem;
+                padding: 0.15rem 0.5rem;
+            }
+
+            .tags .empty-tags {
+                border: 0;
+                padding: 0;
+            }
+
+            .tags form {
+                display: inline;
+            }
+
+            .tags button {
+                border: 0;
+                background: transparent;
+                cursor: pointer;
+                padding: 0;
+            }
+
+            .tag-add {
+                margin-top: 0.4rem;
+                white-space: nowrap;
+            }
+
+            .visually-hidden {
+                clip: rect(0, 0, 0, 0);
+                clip-path: inset(50%);
+                height: 1px;
+                overflow: hidden;
+                position: absolute;
+                white-space: nowrap;
+                width: 1px;
+            }
+        </style>
     </head>
 
     <body>
@@ -22,6 +106,7 @@
             <input type="hidden" name="author" value="{{ listing_state.author }}">
             <input type="hidden" name="title" value="{{ listing_state.title }}">
             <input type="hidden" name="year" value="{{ listing_state.year }}">
+            <input type="hidden" name="tag" value="{{ listing_state.tag }}">
             <input type="hidden" name="sort_by" value="{{ sort_by }}">
             <input type="hidden" name="sort_order" value="{{ sort_order }}">
             <button type="submit">Hae</button>
@@ -43,6 +128,9 @@
             <label for="filter_year">Julkaisuvuosi</label>
             <input id="filter_year" name="year" type="text"
                    value="{{ listing_state.year }}">
+            <label for="filter_tag">Tägi</label>
+            <input id="filter_tag" name="tag" type="text"
+                   value="{{ listing_state.tag }}">
             <button type="submit">Suodata</button>
         </form>
 
@@ -55,6 +143,7 @@
             <input type="hidden" name="author" value="{{ listing_state.author }}">
             <input type="hidden" name="title" value="{{ listing_state.title }}">
             <input type="hidden" name="year" value="{{ listing_state.year }}">
+            <input type="hidden" name="tag" value="{{ listing_state.tag }}">
             <label for="sort_by">Lajittele</label>
             <select id="sort_by" name="sort_by">
                 <option value="id" {% if sort_by == "id" %}selected{% endif %}>Lisäysjärjestys</option>
@@ -85,6 +174,7 @@
                     <th>Nimi</th>
                     <th>Vuosi</th>
                     <th>Lisätiedot</th>
+                    <th>Tägit</th>
                     <th></th>
                 </tr>
             </thead>
@@ -97,6 +187,7 @@
                     <td>{{ book.title }}</td>
                     <td>{{ book.year }}</td>
                     <td>{{ book.publisher }}</td>
+                    <td>{{ tag_controls('book', book) }}</td>
                     <td>
                         <a href="{{ url_for('generate_bibtex_for', id=book.id, type='book') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
@@ -115,6 +206,7 @@
                     <td>{{ article.title }}</td>
                     <td>{{ article.year }}</td>
                     <td>{{ article.journal }}{% if article.volume %}, {{ article.volume }}{% endif %}{% if article.number %}({{ article.number }}){% endif %}{% if article.pages %}, {{ article.pages }}{% endif %}</td>
+                    <td>{{ tag_controls('article', article) }}</td>
                     <td>
                         <a href="{{ url_for('generate_bibtex_for', id=article.id, type='article') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
@@ -133,6 +225,7 @@
                     <td>{{ conference_article.title }}</td>
                     <td>{{ conference_article.year }}</td>
                     <td>{{ conference_article.booktitle }}</td>
+                    <td>{{ tag_controls('conference_article', conference_article) }}</td>
                     <td>
                         <a href="{{ url_for('generate_bibtex_for', id=conference_article.id, type='conference_article') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
@@ -145,7 +238,7 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% elif not filter_error and (query or listing_state.author or listing_state.title or listing_state.year) %}
+        {% elif not filter_error and (query or listing_state.author or listing_state.title or listing_state.year or listing_state.tag) %}
         <p role="status">Hakutuloksia ei löydy.</p>
         {% elif not filter_error %}
         <p>Ei vielä lisättyjä lähteitä.</p>
