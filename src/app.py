@@ -22,6 +22,8 @@ from db_helper import (
     search_books,
     search_articles,
     search_conference_articles,
+    add_tag_to_reference,
+    remove_tag_from_reference,
 )
 from sqlalchemy.exc import IntegrityError
 import bibtex
@@ -395,6 +397,56 @@ def delete_book(book_id):
         delete_conference_article(book_id)
     else:
         delete(book_id)
+    return flask.redirect("/")
+
+
+@app.route(
+    "/references/<reference_type>/<int:reference_id>/tags",
+    methods=["POST"],
+)
+def add_reference_tag(reference_type, reference_id):
+    """Add a tag to one reference."""
+    tag_name = flask.request.form.get("name", "").strip()
+    if not tag_name:
+        flask.abort(400, description="Tägin nimi ei voi olla tyhjä.")
+
+    try:
+        result = add_tag_to_reference(reference_type, reference_id, tag_name)
+    except ValueError:
+        flask.abort(404)
+
+    if result is None:
+        flask.abort(404)
+    _, added = result
+    if added:
+        flask.flash("Tägi lisättiin lähteelle.")
+    else:
+        flask.flash("Tägi oli jo lisätty lähteelle.")
+    return flask.redirect("/")
+
+
+@app.route(
+    "/references/<reference_type>/<int:reference_id>/tags/"
+    "<int:tag_id>/delete",
+    methods=["POST"],
+)
+def delete_reference_tag(reference_type, reference_id, tag_id):
+    """Remove a tag from one reference."""
+    try:
+        removed = remove_tag_from_reference(
+            reference_type,
+            reference_id,
+            tag_id,
+        )
+    except ValueError:
+        flask.abort(404)
+
+    if removed is None:
+        flask.abort(404)
+    if removed:
+        flask.flash("Tägi poistettiin lähteeltä.")
+    else:
+        flask.flash("Tägi ei ollut liitettynä lähteeseen.")
     return flask.redirect("/")
 
 
