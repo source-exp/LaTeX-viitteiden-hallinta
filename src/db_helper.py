@@ -11,6 +11,15 @@ TAG_ASSOCIATIONS = {
         "conference_article_id",
     ),
 }
+TAG_ASSOCIATIONS_BY_TABLE = {
+    table: (association_table, reference_column)
+    for table, association_table, reference_column in TAG_ASSOCIATIONS.values()
+}
+MAX_TAGS_PER_REFERENCE = 10
+
+
+class TagLimitExceededError(Exception):
+    """Raised when a reference already has the maximum number of tags."""
 
 SORTABLE_COLUMNS = {
     "books": {
@@ -113,6 +122,28 @@ def add_tag_to_reference(reference_type, reference_id, name):
     if reference_exists is None:
         return None
 
+    existing_tag_id = db.session.execute(
+        text(
+            f"SELECT tags.id FROM {association_table} "
+            f"JOIN tags ON tags.id = {association_table}.tag_id "
+            f"WHERE {association_table}.{reference_column} = :reference_id "
+            "AND tags.name = :name"
+        ),
+        {"reference_id": reference_id, "name": name},
+    ).scalar_one_or_none()
+    if existing_tag_id is not None:
+        return existing_tag_id, False
+
+    tag_count = db.session.execute(
+        text(
+            f"SELECT COUNT(*) FROM {association_table} "
+            f"WHERE {reference_column} = :reference_id"
+        ),
+        {"reference_id": reference_id},
+    ).scalar_one()
+    if tag_count >= MAX_TAGS_PER_REFERENCE:
+        raise TagLimitExceededError
+
     db.session.execute(
         text("INSERT OR IGNORE INTO tags (name) VALUES (:name)"),
         {"name": name},
@@ -169,6 +200,32 @@ def remove_tag_from_reference(reference_type, reference_id, tag_id):
         )
     db.session.commit()
     return result.rowcount == 1
+
+
+def get_tags_for_references(reference_type):
+    """Return each reference's tags keyed by its id."""
+    association = TAG_ASSOCIATIONS.get(reference_type)
+    if association is None:
+        raise ValueError(f"Unsupported reference type {reference_type!r}.")
+
+    _, association_table, reference_column = association
+    result = db.session.execute(
+        text(
+            f"SELECT {association_table}.{reference_column} AS reference_id, "
+            f"tags.id AS tag_id, tags.name "
+            f"FROM {association_table} "
+            f"JOIN tags ON tags.id = {association_table}.tag_id "
+            "ORDER BY tags.name COLLATE NOCASE, tags.id"
+        )
+    ).mappings()
+
+    tags_by_reference = {}
+    for row in result:
+        tags_by_reference.setdefault(row["reference_id"], []).append({
+            "id": row["tag_id"],
+            "name": row["name"],
+        })
+    return tags_by_reference
 
 
 def add(cite_key, author, title, year, publisher):
@@ -406,9 +463,9 @@ def delete_conference_article(conference_article_id):
 
 def _search_references(
     table, columns, author=None, title=None, year=None,
-    sort_by="id", sort_order="desc", query=None,
+    sort_by="id", sort_order="desc", query=None, tag=None,
 ):
-    """Search a reference table with a free-text query and optional filters."""
+    """Search a reference table with text, field and tag filters."""
     conditions = []
     params = {}
 
@@ -444,6 +501,18 @@ def _search_references(
         except (TypeError, ValueError):
             pass
 
+    if tag and tag.strip():
+        association_table, reference_column = TAG_ASSOCIATIONS_BY_TABLE[table]
+        conditions.append(
+            "EXISTS ("
+            f"SELECT 1 FROM {association_table} "
+            f"JOIN tags ON tags.id = {association_table}.tag_id "
+            f"WHERE {association_table}.{reference_column} = {table}.id "
+            "AND LOWER(tags.name) LIKE LOWER(:tag)"
+            ")"
+        )
+        params["tag"] = f"%{tag.strip()}%"
+
     sql = f"SELECT {columns} FROM {table}"
 
     if conditions:
@@ -455,9 +524,9 @@ def _search_references(
 
 def search_books(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None,
+    query=None, tag=None,
 ):
-    """Search books by free text and optional author, title and year filters."""
+    """Search books by text, field, year and tag filters."""
     return _search_references(
         "books",
         "id, cite_key, author, title, year, publisher",
@@ -467,14 +536,15 @@ def search_books(
         sort_by,
         sort_order,
         query,
+        tag,
     )
 
 
 def search_articles(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None,
+    query=None, tag=None,
 ):
-    """Search articles by free text and optional author, title and year filters."""
+    """Search articles by text, field, year and tag filters."""
     return _search_references(
         "articles",
         "id, cite_key, author, title, journal, year, volume, number, pages",
@@ -484,14 +554,15 @@ def search_articles(
         sort_by,
         sort_order,
         query,
+        tag,
     )
 
 
 def search_conference_articles(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None,
+    query=None, tag=None,
 ):
-    """Search conference articles by free text and optional field filters."""
+    """Search conference articles by text, field, year and tag filters."""
     return _search_references(
         "conference_articles",
         "id, cite_key, author, title, year, booktitle",
@@ -501,6 +572,7 @@ def search_conference_articles(
         sort_by,
         sort_order,
         query,
+        tag,
     )
 
 if __name__ == "__main__":

@@ -24,6 +24,9 @@ from db_helper import (
     search_conference_articles,
     add_tag_to_reference,
     remove_tag_from_reference,
+    get_tags_for_references,
+    MAX_TAGS_PER_REFERENCE,
+    TagLimitExceededError,
 )
 from sqlalchemy.exc import IntegrityError
 import bibtex
@@ -54,13 +57,16 @@ FIELD_LABELS = {
     "booktitle": "Kirja tai konferenssinimi",
 }
 
-LISTING_STATE_FIELDS = ("q", "author", "title", "year")
+LISTING_STATE_FIELDS = ("q", "author", "title", "year", "tag")
 
 
 @app.context_processor
 def inject_current_year():
     """Make the current year available to forms."""
-    return {"current_year": date.today().year}
+    return {
+        "current_year": date.today().year,
+        "max_tags_per_reference": MAX_TAGS_PER_REFERENCE,
+    }
 
 
 def validate_field_lengths(reference, field_lengths=None):
@@ -238,6 +244,7 @@ def index():
     author = flask.request.args.get("author", "").strip()
     title = flask.request.args.get("title", "").strip()
     year = flask.request.args.get("year", "").strip()
+    tag = flask.request.args.get("tag", "").strip()
     filter_error = validate_filter_data(author, title, year)
     sort_by = flask.request.args.get("sort_by", "id").strip()
     sort_order = flask.request.args.get("sort_order", "desc").strip().lower()
@@ -268,17 +275,19 @@ def index():
                 author=author,
                 title=title,
                 year=year,
+                tag=tag,
                 sort_by=sort_by,
                 sort_order=sort_order,
             )
         books = found["books"]
         articles = found["articles"]
         conference_articles = found["conference_articles"]
-    elif author or title or year:
+    elif author or title or year or tag:
         books = search_books(
             author=author,
             title=title,
             year=year,
+            tag=tag,
             sort_by=sort_by,
             sort_order=sort_order,
         )
@@ -286,6 +295,7 @@ def index():
             author=author,
             title=title,
             year=year,
+            tag=tag,
             sort_by=sort_by,
             sort_order=sort_order,
         )
@@ -293,6 +303,7 @@ def index():
             author=author,
             title=title,
             year=year,
+            tag=tag,
             sort_by=sort_by,
             sort_order=sort_order,
         )
@@ -306,11 +317,20 @@ def index():
             sort_by=sort_by,
             sort_order=sort_order,
         )
-    references = {
-        "book": list(books),
-        "article": list(articles),
-        "conference_article": list(conference_articles),
-    }
+    references = {}
+    for reference_type, source_list in (
+        ("book", books),
+        ("article", articles),
+        ("conference_article", conference_articles),
+    ):
+        tags_by_reference = get_tags_for_references(reference_type)
+        references[reference_type] = [
+            {
+                **reference,
+                "tags": tags_by_reference.get(reference["id"], []),
+            }
+            for reference in source_list
+        ]
     listing_state = {
         field: flask.request.args.get(field, "").strip()
         for field in LISTING_STATE_FIELDS
@@ -369,13 +389,30 @@ def create_book():
             "add_book.html", error=error, form=flask.request.form
         ), 400
 
+    tag_names = list(dict.fromkeys(
+        name.strip()
+        for name in flask.request.form.get("tags", "").split(",")
+        if name.strip()
+    ))
+    if len(tag_names) > MAX_TAGS_PER_REFERENCE:
+        return flask.render_template(
+            "add_book.html",
+            error=(
+                f"Lähteelle voi lisätä enintään "
+                f"{MAX_TAGS_PER_REFERENCE} tägiä."
+            ),
+            form=flask.request.form,
+        ), 400
+
     try:
         if reference_type == "article":
-            add_article(**reference)
+            reference_id = add_article(**reference)
         elif reference_type == "conference_article":
-            add_conference_article(**reference)
+            reference_id = add_conference_article(**reference)
         else:
-            add(**reference)
+            reference_id = add(**reference)
+        for tag_name in tag_names:
+            add_tag_to_reference(reference_type, reference_id, tag_name)
     except IntegrityError:
         db.session.rollback()
         return flask.render_template(
@@ -412,6 +449,11 @@ def add_reference_tag(reference_type, reference_id):
 
     try:
         result = add_tag_to_reference(reference_type, reference_id, tag_name)
+    except TagLimitExceededError:
+        flask.flash(
+            f"Lähteellä voi olla enintään {MAX_TAGS_PER_REFERENCE} tägiä."
+        )
+        return redirect_to_listing()
     except ValueError:
         flask.abort(404)
 
@@ -422,7 +464,7 @@ def add_reference_tag(reference_type, reference_id):
         flask.flash("Tägi lisättiin lähteelle.")
     else:
         flask.flash("Tägi oli jo lisätty lähteelle.")
-    return flask.redirect("/")
+    return redirect_to_listing()
 
 
 @app.route(
@@ -447,7 +489,20 @@ def delete_reference_tag(reference_type, reference_id, tag_id):
         flask.flash("Tägi poistettiin lähteeltä.")
     else:
         flask.flash("Tägi ei ollut liitettynä lähteeseen.")
-    return flask.redirect("/")
+    return redirect_to_listing()
+
+
+def redirect_to_listing():
+    """Redirect to the current listing with its filters and sort preserved."""
+    listing_state = {
+        field: flask.request.args.get(field, "").strip()
+        for field in LISTING_STATE_FIELDS
+    }
+    listing_state.update(
+        sort_by=flask.request.args.get("sort_by", "id").strip(),
+        sort_order=flask.request.args.get("sort_order", "desc").strip(),
+    )
+    return flask.redirect(flask.url_for("index", **listing_state))
 
 
 @app.route("/books/<int:book_id>/edit")
