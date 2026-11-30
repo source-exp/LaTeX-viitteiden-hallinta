@@ -1,5 +1,7 @@
 *** Settings ***
 Library  Browser
+Library  OperatingSystem
+
 
 *** Variables ***
 ${BROWSER}   chromium
@@ -45,3 +47,17 @@ Reference Row Should Show
     Get Text  ${row} > td:nth-child(4)  ==  ${title}
     Get Text  ${row} > td:nth-child(5)  ==  ${year}
     Get Text  ${row} > td:nth-child(6)  ==  ${details}
+
+Remove BibTeX Test References
+    Homepage
+    FOR  ${cite_key}  IN
+    ...  bibtex-export-book
+    ...  bibtex-export-article
+    ...  bibtex-export-conference
+        ${row}=  Set Variable  css=tbody tr:has(td:text-is("${cite_key}"))
+        ${count}=  Get Element Count  ${row}
+        IF  ${count} > 0
+            Handle Future Dialogs  action=accept
+            Click  ${row} >> text="Poista"
+        END
+    END

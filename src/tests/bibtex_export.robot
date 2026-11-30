@@ -34,18 +34,3 @@ BibTeX Export Includes Every Reference Type
     Should Contain  ${export}[body]  pages     = "10-20"
     Should Contain  ${export}[body]  @inproceedings{bibtex-export-conference
     Should Contain  ${export}[body]  booktitle = "Test Proceedings"
-
-*** Keywords ***
-Remove BibTeX Test References
-    Homepage
-    FOR  ${cite_key}  IN
-    ...  bibtex-export-book
-    ...  bibtex-export-article
-    ...  bibtex-export-conference
-        ${row}=  Set Variable  css=tbody tr:has(td:text-is("${cite_key}"))
-        ${count}=  Get Element Count  ${row}
-        IF  ${count} > 0
-            Handle Future Dialogs  action=accept
-            Click  ${row} >> text="Poista"
-        END
-    END
