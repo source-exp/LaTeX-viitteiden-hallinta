@@ -2,6 +2,16 @@ from config import db, app
 from sqlalchemy import text
 import os
 
+TAG_ASSOCIATIONS = {
+    "book": ("books", "book_tags", "book_id"),
+    "article": ("articles", "article_tags", "article_id"),
+    "conference_article": (
+        "conference_articles",
+        "conference_article_tags",
+        "conference_article_id",
+    ),
+}
+
 SORTABLE_COLUMNS = {
     "books": {
         "id": "id",
@@ -58,6 +68,8 @@ def reset_db():
     db.session.execute(sql)
     sql = text("DELETE FROM books")
     db.session.execute(sql)
+    sql = text("DELETE FROM tags")
+    db.session.execute(sql)
     db.session.commit()
 
 
@@ -73,19 +85,8 @@ def tables():
 
 
 def setup_db():
-    """
-        Creating the database
-        If database tables already exist, those are dropped before the creation
-    """
-    tables_in_db = tables()
-    if len(tables_in_db) > 0:
-        print(f"Tables exist, dropping: {', '.join(tables_in_db)}")
-        for table in tables_in_db:
-            sql = text(f"DROP TABLE {table}")
-            db.session.execute(sql)
-        db.session.commit()
-
-    print("Creating database")
+    """Create missing database tables without removing existing data."""
+    print("Creating missing database tables")
 
     schema_path = os.path.join(os.path.dirname(__file__), "schema.sql")
     with open(schema_path, "r", encoding="utf-8") as f:
@@ -96,6 +97,78 @@ def setup_db():
         if statement:
             db.session.execute(text(statement))
     db.session.commit()
+
+
+def add_tag_to_reference(reference_type, reference_id, name):
+    """Attach a tag to a reference; return its id and whether it was added."""
+    association = TAG_ASSOCIATIONS.get(reference_type)
+    if association is None:
+        raise ValueError(f"Unsupported reference type {reference_type!r}.")
+
+    reference_table, association_table, reference_column = association
+    reference_exists = db.session.execute(
+        text(f"SELECT 1 FROM {reference_table} WHERE id = :reference_id"),
+        {"reference_id": reference_id},
+    ).first()
+    if reference_exists is None:
+        return None
+
+    db.session.execute(
+        text("INSERT OR IGNORE INTO tags (name) VALUES (:name)"),
+        {"name": name},
+    )
+    tag_id = db.session.execute(
+        text("SELECT id FROM tags WHERE name = :name"),
+        {"name": name},
+    ).scalar_one()
+    result = db.session.execute(
+        text(
+            f"INSERT OR IGNORE INTO {association_table} "
+            f"({reference_column}, tag_id) "
+            f"VALUES (:reference_id, :tag_id)"
+        ),
+        {"reference_id": reference_id, "tag_id": tag_id},
+    )
+    db.session.commit()
+    return tag_id, result.rowcount == 1
+
+
+def remove_tag_from_reference(reference_type, reference_id, tag_id):
+    """Detach a tag from a reference and remove it if no references use it."""
+    association = TAG_ASSOCIATIONS.get(reference_type)
+    if association is None:
+        raise ValueError(f"Unsupported reference type {reference_type!r}.")
+
+    reference_table, association_table, reference_column = association
+    reference_exists = db.session.execute(
+        text(f"SELECT 1 FROM {reference_table} WHERE id = :reference_id"),
+        {"reference_id": reference_id},
+    ).first()
+    if reference_exists is None:
+        return None
+
+    result = db.session.execute(
+        text(
+            f"DELETE FROM {association_table} "
+            f"WHERE {reference_column} = :reference_id AND tag_id = :tag_id"
+        ),
+        {"reference_id": reference_id, "tag_id": tag_id},
+    )
+    if result.rowcount:
+        db.session.execute(
+            text(
+                "DELETE FROM tags WHERE id = :tag_id AND NOT EXISTS ("
+                "SELECT 1 FROM book_tags WHERE tag_id = :tag_id "
+                "UNION ALL "
+                "SELECT 1 FROM article_tags WHERE tag_id = :tag_id "
+                "UNION ALL "
+                "SELECT 1 FROM conference_article_tags "
+                "WHERE tag_id = :tag_id)"
+            ),
+            {"tag_id": tag_id},
+        )
+    db.session.commit()
+    return result.rowcount == 1
 
 
 def add(cite_key, author, title, year, publisher):
