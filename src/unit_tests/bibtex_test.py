@@ -1,5 +1,8 @@
 import unittest
+from types import SimpleNamespace
+
 from bibtex import generate
+
 
 class TestVarasto(unittest.TestCase):
     def test_bibtex(self):
@@ -43,3 +46,37 @@ class TestVarasto(unittest.TestCase):
         self.assertIn("@inproceedings{conference-key,", output)
         self.assertIn('booktitle = "proceedings"', output)
 
+    def test_bibtex_with_object_references_without_optional_fields(self):
+        book = SimpleNamespace(
+            cite_key="object-book",
+            author="book author",
+            title="book title",
+            publisher="publisher",
+            year=2024,
+        )
+        article = SimpleNamespace(
+            cite_key="object-article",
+            author="article author",
+            title="article title",
+            journal="journal",
+            year=2023,
+        )
+        conference_article = SimpleNamespace(
+            cite_key="object-conference",
+            author="conference author",
+            title="conference title",
+            booktitle="proceedings",
+            year=2022,
+        )
+
+        output = generate([book, article, conference_article])
+
+        self.assertIn("@book{object-book,", output)
+        self.assertIn("@article{object-article,", output)
+        self.assertIn("@inproceedings{object-conference,", output)
+        self.assertNotIn("volume", output)
+        self.assertNotIn("number", output)
+        self.assertNotIn("pages", output)
+
+    def test_bibtex_for_no_references_is_empty(self):
+        self.assertEqual(generate([]), "")
