@@ -71,10 +71,22 @@ jobs:
         run: uv run coverage run --source=bibtex -m pytest
       - name: Generate coverage report
         run: |
-          uv run coverage report --include=src/bibtex.py --fail-under=80
+          uv run coverage report --include=src/bibtex.py --fail-under=80 \
+            | tee coverage-report.txt
           uv run coverage html --include=src/bibtex.py
+          {
+            echo "## Unit-test coverage"
+            echo ""
+            echo "Measured source: \`src/bibtex.py\`"
+            echo ""
+            echo '```text'
+            cat coverage-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:
           name: bibtex-coverage
-          path: htmlcov/
+          path: |
+            htmlcov/
+            coverage-report.txt
