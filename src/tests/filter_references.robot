@@ -26,6 +26,8 @@ Filter references by title
 Filter references by publication year
     Fill Text  id=filter_year  2024
     Click  text="Suodata"
+    Fill Text  id=search  ${FILTER_TOKEN}
+    Click  css=form[role="search"] button
     Get Element Count  css=tbody tr  ==  5
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-article
@@ -33,11 +35,12 @@ Filter references by publication year
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-year
 
 Combine free-text search and all filters across reference types
-    Fill Text  id=search  ${FILTER_TOKEN}
     Fill Text  id=filter_author  Author ${FILTER_TOKEN}
     Fill Text  id=filter_title  ${FILTER_TOKEN} Shared title
     Fill Text  id=filter_year  2024
     Click  text="Suodata"
+    Fill Text  id=search  ${FILTER_TOKEN}
+    Click  css=form[role="search"] button
     Get Element Count  css=tbody tr  ==  3
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-article
