@@ -15,6 +15,19 @@
         <p role="alert">{{ error }}</p>
     {% endif %}
 
+    <section aria-label="Hae viitetiedot tunnisteella">
+        <label for="identifier_type">Tunnisteen tyyppi</label>
+        <select id="identifier_type" name="identifier_type">
+            <option value="isbn">ISBN</option>
+            <option value="doi">DOI</option>
+        </select>
+
+        <label for="identifier">ISBN- tai DOI-tunniste</label>
+        <input id="identifier" name="identifier" type="text">
+        <button id="lookup-button" type="button">Hae viitetiedot</button>
+        <p id="lookup-status" role="status" aria-live="polite"></p>
+    </section>
+
     <form action="/books" method="post">
         <label for="reference_type">Viitteen tyyppi</label>
         <select id="reference_type" name="reference_type">
@@ -103,6 +116,8 @@
         const articleFields = document.getElementById("article-fields");
         const conferenceArticleFields =
             document.getElementById("conference-article-fields");
+        const lookupButton = document.getElementById("lookup-button");
+        const lookupStatus = document.getElementById("lookup-status");
 
         function updateReferenceFields() {
             bookFields.hidden = referenceType.value !== "book";
@@ -116,6 +131,41 @@
             document.getElementById("booktitle").required =
                 referenceType.value === "conference_article";
         }
+
+        lookupButton.addEventListener("click", async () => {
+            lookupStatus.textContent = "";
+            lookupButton.disabled = true;
+            try {
+                const response = await fetch("/references/lookup", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: new URLSearchParams({
+                        identifier_type:
+                            document.getElementById("identifier_type").value,
+                        identifier:
+                            document.getElementById("identifier").value,
+                    }),
+                });
+                const metadata = await response.json();
+                if (!response.ok) {
+                    throw new Error(metadata.error);
+                }
+                for (const [field, value] of Object.entries(metadata)) {
+                    const input = document.getElementById(field);
+                    if (input) {
+                        input.value = value;
+                    }
+                }
+                lookupStatus.textContent = "Viitteen tiedot haettiin.";
+            } catch (error) {
+                lookupStatus.textContent =
+                    error.message || "Viitetietojen haku epäonnistui.";
+            } finally {
+                lookupButton.disabled = false;
+            }
+        });
 
         referenceType.addEventListener("change", updateReferenceFields);
         updateReferenceFields();
