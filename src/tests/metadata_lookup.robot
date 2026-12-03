@@ -23,20 +23,10 @@ Lookup Fills Article Form Fields
     ...      );
     ...  }
 
-    ${result}=  Evaluate JavaScript  ${None}
-    ...  async () => {
-    ...      document.getElementById("lookup-button").click();
-    ...      await new Promise((resolve) => setTimeout(resolve, 0));
-    ...      return {
-    ...          status: document.getElementById("lookup-status").textContent,
-    ...          title: document.getElementById("title").value,
-    ...          author: document.getElementById("author").value,
-    ...          year: document.getElementById("year").value,
-    ...          journal: document.getElementById("journal").value,
-    ...      };
-    ...  }
-    Should Be Equal As Strings  ${result}[status]  Viitteen tiedot haettiin.
-    Should Be Equal As Strings  ${result}[title]  Test article
-    Should Be Equal As Strings  ${result}[author]  Test author
-    Should Be Equal As Strings  ${result}[year]  2024
-    Should Be Equal As Strings  ${result}[journal]  Test journal
+    Click  id=lookup-button
+    Wait Until Keyword Succeeds  5s  100ms
+    ...  Get Text  id=lookup-status  ==  Viitteen tiedot haettiin.
+    Get Property  id=title  value  ==  Test article
+    Get Property  id=author  value  ==  Test author
+    Get Property  id=year  value  ==  2024
+    Get Property  id=journal  value  ==  Test journal
