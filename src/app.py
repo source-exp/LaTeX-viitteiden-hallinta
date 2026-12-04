@@ -30,6 +30,7 @@ from db_helper import (
 )
 from sqlalchemy.exc import IntegrityError
 import bibtex
+from metadata_lookup import MetadataLookupError, lookup_identifier
 
 MAX_FIELD_LENGTHS = {
     "cite_key": 100,
@@ -351,6 +352,18 @@ def index():
 def new_book():
     """Render the form for adding a new book."""
     return flask.render_template("add_book.html")
+
+
+@app.route("/references/lookup", methods=["POST"])
+def lookup_reference():
+    """Look up reference metadata by DOI or ISBN."""
+    identifier_type = flask.request.form.get("identifier_type", "")
+    identifier = flask.request.form.get("identifier", "")
+    try:
+        metadata = lookup_identifier(identifier_type, identifier)
+    except MetadataLookupError as error:
+        return flask.jsonify(error=str(error)), 400
+    return flask.jsonify(metadata)
 
 
 @app.route("/books", methods=["POST"])
