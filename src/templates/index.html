@@ -7,6 +7,7 @@
             <form method="post"
                   action="{{ url_for('delete_reference_tag', reference_type=reference_type, reference_id=reference.id, tag_id=tag.id, **listing_state) }}">
                 <button type="submit"
+                        class="tag-remove-button"
                         aria-label="Poista tägi {{ tag.name }} lähteeltä {{ reference.cite_key }}">
                     ×
                 </button>
@@ -36,6 +37,8 @@
 <html>
     <head>
         <title>LaTeX viitteiden hallinta</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='buttons-feedback.css') }}">
         <style>
             .tags {
                 display: flex;
