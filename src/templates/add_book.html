@@ -148,9 +148,18 @@
                             document.getElementById("identifier").value,
                     }),
                 });
-                const metadata = await response.json();
+                let metadata;
+                try {
+                    metadata = await response.json();
+                } catch {
+                    lookupStatus.textContent =
+                            "Viitetietojen haku epäonnistui.";
+                    return;
+                }
                 if (!response.ok) {
-                    throw new Error(metadata.error);
+                    lookupStatus.textContent =
+                            metadata.error || "Viitetietojen haku epäonnistui.";
+                    return;
                 }
                 for (const [field, value] of Object.entries(metadata)) {
                     const input = document.getElementById(field);
@@ -159,9 +168,8 @@
                     }
                 }
                 lookupStatus.textContent = "Viitteen tiedot haettiin.";
-            } catch (error) {
-                lookupStatus.textContent =
-                    error.message || "Viitetietojen haku epäonnistui.";
+            } catch {
+                lookupStatus.textContent = "Viitetietojen haku epäonnistui.";
             } finally {
                 lookupButton.disabled = false;
             }

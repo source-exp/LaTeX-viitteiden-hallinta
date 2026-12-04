@@ -30,7 +30,13 @@ from db_helper import (
 )
 from sqlalchemy.exc import IntegrityError
 import bibtex
-from metadata_lookup import MetadataLookupError, lookup_identifier
+from metadata_lookup import (
+    InvalidIdentifierError,
+    MetadataLookupError,
+    MetadataNotFoundError,
+    MetadataServiceError,
+    lookup_identifier,
+)
 
 MAX_FIELD_LENGTHS = {
     "cite_key": 100,
@@ -361,6 +367,12 @@ def lookup_reference():
     identifier = flask.request.form.get("identifier", "")
     try:
         metadata = lookup_identifier(identifier_type, identifier)
+    except InvalidIdentifierError as error:
+        return flask.jsonify(error=str(error)), 400
+    except MetadataNotFoundError as error:
+        return flask.jsonify(error=str(error)), 404
+    except MetadataServiceError as error:
+        return flask.jsonify(error=str(error)), 502
     except MetadataLookupError as error:
         return flask.jsonify(error=str(error)), 400
     return flask.jsonify(metadata)

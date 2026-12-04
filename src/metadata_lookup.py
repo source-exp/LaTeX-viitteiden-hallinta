@@ -2,7 +2,7 @@
 
 import json
 import re
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request, urlopen
 
@@ -75,7 +75,7 @@ def _get_json(url):
     request = Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
-            return json.load(response)
+            payload = json.load(response)
     except HTTPError as error:
         if error.code == 404:
             raise MetadataNotFoundError(
@@ -84,10 +84,13 @@ def _get_json(url):
         raise MetadataServiceError(
             "Viitetietojen haku epäonnistui."
         ) from error
-    except (URLError, TimeoutError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise MetadataServiceError(
             "Viitetietojen haku epäonnistui."
         ) from error
+    if not isinstance(payload, dict):
+        raise MetadataServiceError("Viitetietojen haku epäonnistui.")
+    return payload
 
 
 def _first(values):
@@ -99,27 +102,41 @@ def _first(values):
 def _doi_metadata(message):
     metadata = {}
     title = _first(message.get("title"))
-    if title:
+    if isinstance(title, str) and title:
         metadata["title"] = title
 
     authors = message.get("author", [])
+    if not isinstance(authors, list):
+        authors = []
     names = [
-        " ".join(part for part in (author.get("given"), author.get("family"))
-                 if part)
+        " ".join(
+            part
+            for part in (author.get("given"), author.get("family"))
+            if isinstance(part, str) and part
+        )
         for author in authors
+        if isinstance(author, dict)
     ]
     names = [name for name in names if name]
     if names:
         metadata["author"] = " and ".join(names)
 
     for date_field in ("published-print", "published-online", "issued"):
-        date_parts = message.get(date_field, {}).get("date-parts", [])
-        if date_parts and date_parts[0]:
+        date_info = message.get(date_field, {})
+        if not isinstance(date_info, dict):
+            continue
+        date_parts = date_info.get("date-parts", [])
+        if (
+            isinstance(date_parts, list)
+            and date_parts
+            and isinstance(date_parts[0], list)
+            and date_parts[0]
+        ):
             metadata["year"] = str(date_parts[0][0])
             break
 
     journal = _first(message.get("container-title"))
-    if journal:
+    if isinstance(journal, str) and journal:
         metadata["journal"] = journal
     for source, target in (
         ("volume", "volume"),
@@ -127,34 +144,46 @@ def _doi_metadata(message):
         ("page", "pages"),
         ("publisher", "publisher"),
     ):
-        if message.get(source):
-            metadata[target] = str(message[source])
+        if isinstance(message.get(source), (str, int, float)):
+            if message[source]:
+                metadata[target] = str(message[source])
     return metadata
 
 
 def _isbn_metadata(results):
     documents = results.get("docs", [])
+    if not isinstance(documents, list):
+        raise MetadataServiceError("Viitetietojen haku epäonnistui.")
     if not documents:
         raise MetadataNotFoundError(
             "Tunnisteella ei löytynyt viitteen tietoja."
         )
     document = documents[0]
+    if not isinstance(document, dict):
+        raise MetadataServiceError("Viitetietojen haku epäonnistui.")
     metadata = {}
-    if document.get("title"):
+    if isinstance(document.get("title"), str) and document["title"]:
         metadata["title"] = document["title"]
     authors = document.get("author_name", [])
+    if not isinstance(authors, list):
+        authors = []
+    authors = [author for author in authors if isinstance(author, str)]
     if authors:
         metadata["author"] = " and ".join(authors)
     if document.get("first_publish_year"):
         metadata["year"] = str(document["first_publish_year"])
     publisher = _first(document.get("publisher"))
-    if publisher:
+    if isinstance(publisher, str) and publisher:
         metadata["publisher"] = publisher
     return metadata
 
 
 def lookup_identifier(identifier_type, identifier):
     """Return form fields found for a DOI or ISBN."""
+    if identifier_type not in {"doi", "isbn"}:
+        raise InvalidIdentifierError("Valitse tunnisteen tyypiksi DOI tai ISBN.")
+    if not isinstance(identifier, str) or not identifier.strip():
+        raise InvalidIdentifierError("Anna haettava DOI- tai ISBN-tunniste.")
     identifier = identifier.strip()
     if identifier_type == "doi":
         doi = _normalize_doi(identifier)
@@ -164,12 +193,16 @@ def lookup_identifier(identifier_type, identifier):
         message = payload.get("message")
         if not isinstance(message, dict):
             raise MetadataServiceError("Viitetietojen haku epäonnistui.")
-        return _doi_metadata(message)
-    if identifier_type == "isbn":
+        metadata = _doi_metadata(message)
+    else:
         isbn = _normalize_isbn(identifier)
         payload = _get_json(
             "https://openlibrary.org/search.json?isbn="
             f"{quote(isbn, safe='')}"
         )
-        return _isbn_metadata(payload)
-    raise InvalidIdentifierError("Tunnisteen tyyppi ei ole tuettu.")
+        metadata = _isbn_metadata(payload)
+    if not metadata:
+        raise MetadataNotFoundError(
+            "Tunnisteella ei löytynyt viitteen tietoja."
+        )
+    return metadata
