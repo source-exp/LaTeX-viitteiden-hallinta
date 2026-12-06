@@ -34,5 +34,4 @@ Remove Reference And Verify It Is Gone
     Get Element Count  ${row}  ==  1
     Handle Future Dialogs  action=accept
     Click  ${row} >> text="Poista"
-    Reload
     Get Element Count  ${row}  ==  0
