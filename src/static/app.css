@@ -485,6 +485,7 @@ button:not(.tag-remove-button):disabled {
     display: flex;
     grid-column: 1 / -1;
     justify-content: flex-end;
+    gap: 0.65rem;
     margin-top: 0.35rem;
     padding-top: 0.9rem;
 }
@@ -704,6 +705,71 @@ button:not(.tag-remove-button):disabled {
     max-width: 10rem;
 }
 
+@media (max-width: 1100px) {
+    .table-wrap {
+        overflow-x: visible;
+    }
+
+    .reference-table,
+    .reference-table tbody,
+    .reference-table tr {
+        display: block;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .reference-table thead {
+        clip: rect(0, 0, 0, 0);
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        padding: 0;
+        position: absolute;
+        white-space: nowrap;
+        width: 1px;
+    }
+
+    .reference-table tbody tr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.7rem;
+        margin-bottom: 0.8rem;
+        overflow: hidden;
+    }
+
+    .reference-table td {
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: minmax(6rem, 0.35fr) minmax(0, 1fr);
+        overflow-wrap: anywhere;
+        padding: 0.65rem 0.75rem;
+    }
+
+    .reference-table td::before {
+        color: #526057;
+        content: attr(data-label);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .reference-table td:last-child {
+        white-space: normal;
+    }
+
+    .tag-add {
+        flex-wrap: wrap;
+        white-space: normal;
+    }
+
+    .tag-add input {
+        flex: 1 1 5rem;
+        min-width: 0;
+        width: auto;
+    }
+}
+
 .empty-list {
     color: var(--muted);
     margin: 0;
@@ -774,6 +840,12 @@ button:not(.tag-remove-button):disabled {
 }
 
 @media (max-width: 520px) {
+    .reference-table td {
+        gap: 0.5rem;
+        grid-template-columns: minmax(5rem, 0.4fr) minmax(0, 1fr);
+        padding: 0.6rem;
+    }
+
     .primary-actions,
     .primary-actions .button-link {
         width: 100%;

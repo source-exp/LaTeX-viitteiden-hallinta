@@ -12,6 +12,17 @@ Filter options can be expanded and collapsed
     Click  id=filter-toggle
     Get Element Count  css=details.filter-card[open]  ==  0
 
+Clear filters and restore all reference types
+    Click  id=filter-toggle
+    Fill Text  id=filter_author  Author ${FILTER_TOKEN}
+    Click  id=filter_type_book
+    Click  text="Suodata tulokset"
+    Get Element Count  css=tbody tr  ==  1
+    Click  text="Tyhjennä suodatus"
+    Get Property  id=filter_author  value  ==  ${EMPTY}
+    Get Element Count  css=#filter_type_book:checked  ==  0
+    Get Element Count  css=tbody tr:has(td:text-is("${FILTER_TOKEN}-article"))  ==  1
+
 Filter references by author
     Click  id=filter-toggle
     Fill Text  id=filter_author  Author ${FILTER_TOKEN}
