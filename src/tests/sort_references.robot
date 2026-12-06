@@ -69,16 +69,18 @@ Remove Sorting Reference
 Sorting Results Should Be
     [Arguments]  ${sort_by}  ${sort_order}  ${first}  ${second}  ${third}
     Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}
-    Get Element Count  css=tbody tr  ==  9
+    Get Element Count  css=tbody tr  ==  5
     Reference Title Should Be  1  ${first}
     Reference Title Should Be  2  ${second}
     Reference Title Should Be  3  ${third}
     Reference Title Should Be  4  ${first}
     Reference Title Should Be  5  ${second}
-    Reference Title Should Be  6  ${third}
-    Reference Title Should Be  7  ${first}
-    Reference Title Should Be  8  ${second}
-    Reference Title Should Be  9  ${third}
+    Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}&page=2
+    Get Element Count  css=tbody tr  ==  4
+    Reference Title Should Be  1  ${third}
+    Reference Title Should Be  2  ${first}
+    Reference Title Should Be  3  ${second}
+    Reference Title Should Be  4  ${third}
 
 Reference Title Should Be
     [Arguments]  ${row}  ${title}
