@@ -2,77 +2,135 @@
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Muokkaa viitettä</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='buttons-feedback.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='reference-forms.css') }}">
 </head>
-<body>
-    <h1>Muokkaa viitettä</h1>
+<body class="reference-form-page">
+    <main class="form-shell">
+        <header class="form-heading">
+            <p class="form-eyebrow">Viiteluettelo</p>
+            <h1>Muokkaa viitettä</h1>
+            <p class="form-intro">
+                Päivitä viitteen tiedot ja tallenna muutokset.
+            </p>
+        </header>
 
-    {% if error %}
-        <p role="alert">{{ error }}</p>
-    {% endif %}
-
-    <form action="/books/{{ book.id if book.id is defined else book.get('id') }}/update" method="post">
-        <input type="hidden" name="reference_type"
-               value="{{ reference_type }}">
-        {% for field, value in listing_state.items() %}
-            <input type="hidden" name="listing_{{ field }}" value="{{ value }}">
-        {% endfor %}
-
-        <label for="cite_key">Viiteavain</label>
-        <input id="cite_key" name="cite_key" type="text"
-               maxlength="100"
-               value="{{ book.cite_key if book.cite_key is defined else book.get('cite_key', '') }}" required>
-
-        <label for="author">Tekijä</label>
-        <input id="author" name="author" type="text"
-               maxlength="200"
-               value="{{ book.author if book.author is defined else book.get('author', '') }}" required>
-
-        <label for="title">Nimi</label>
-        <input id="title" name="title" type="text"
-               maxlength="300"
-               value="{{ book.title if book.title is defined else book.get('title', '') }}" required>
-
-        <label for="year">Julkaisuvuosi</label>
-        <input id="year" name="year" type="number"
-               min="1" max="{{ current_year }}"
-               value="{{ book.year if book.year is defined else book.get('year', '') }}" required>
-
-        {% if reference_type == "book" %}
-            <label for="publisher">Kustantaja</label>
-            <input id="publisher" name="publisher" type="text"
-                   maxlength="500"
-                   value="{{ book.publisher if book.publisher is defined else book.get('publisher', '') }}" required>
-        {% elif reference_type == "article" %}
-            <label for="journal">Julkaisu</label>
-            <input id="journal" name="journal" type="text"
-                   maxlength="500"
-                   value="{{ book.journal if book.journal is defined else book.get('journal', '') }}" required>
-
-            <label for="volume">Volyymi</label>
-            <input id="volume" name="volume" type="text"
-                   maxlength="100"
-                   value="{{ book.volume if book.volume is defined else book.get('volume', '') }}">
-
-            <label for="number">Numero</label>
-            <input id="number" name="number" type="text"
-                   maxlength="100"
-                   value="{{ book.number if book.number is defined else book.get('number', '') }}">
-
-            <label for="pages">Sivut</label>
-            <input id="pages" name="pages" type="text"
-                   maxlength="100"
-                   value="{{ book.pages if book.pages is defined else book.get('pages', '') }}">
-        {% elif reference_type == "conference_article" %}
-            <label for="booktitle">Kirja tai konferenssinimi</label>
-            <input id="booktitle" name="booktitle" type="text"
-                   maxlength="300"
-                   value="{{ book.booktitle if book.booktitle is defined else book.get('booktitle', '') }}" required>
+        {% if error %}
+            <p class="form-feedback" role="alert">{{ error }}</p>
         {% endif %}
 
-        <button type="submit">Tallenna muutokset</button>
-    </form>
+        <section class="form-card" aria-labelledby="reference-fields-title">
+            <div class="panel-heading">
+                <h2 id="reference-fields-title">Viitetiedot</h2>
+                <p>Muokkaa lähteen bibliografisia tietoja.</p>
+            </div>
+            <form action="/books/{{ book.id if book.id is defined else book.get('id') }}/update"
+                  method="post" class="reference-form">
+                <input type="hidden" name="reference_type"
+                       value="{{ reference_type }}">
+                {% for field, value in listing_state.items() %}
+                    {% if field == "types" %}
+                        {% for selected_type in value %}
+                            <input type="hidden" name="listing_types"
+                                   value="{{ selected_type }}">
+                        {% endfor %}
+                    {% else %}
+                        <input type="hidden" name="listing_{{ field }}"
+                               value="{{ value }}">
+                    {% endif %}
+                {% endfor %}
 
-    <a href="/">Takaisin etusivulle</a>
+                <div class="field-grid">
+                    <div class="form-field">
+                        <label for="cite_key">Viiteavain</label>
+                        <input id="cite_key" name="cite_key" type="text"
+                               maxlength="100"
+                               value="{{ book.cite_key if book.cite_key is defined else book.get('cite_key', '') }}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="author">Tekijä</label>
+                        <input id="author" name="author" type="text"
+                               maxlength="200"
+                               value="{{ book.author if book.author is defined else book.get('author', '') }}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="title">Nimi</label>
+                        <input id="title" name="title" type="text"
+                               maxlength="300"
+                               value="{{ book.title if book.title is defined else book.get('title', '') }}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="year">Julkaisuvuosi</label>
+                        <input id="year" name="year" type="number"
+                               min="1" max="{{ current_year }}"
+                               value="{{ book.year if book.year is defined else book.get('year', '') }}" required>
+                    </div>
+                </div>
+
+                {% if reference_type == "book" %}
+                    <div class="field-grid conditional-fields">
+                        <div class="form-field">
+                            <label for="publisher">Kustantaja</label>
+                            <input id="publisher" name="publisher" type="text"
+                                   maxlength="500"
+                                   value="{{ book.publisher if book.publisher is defined else book.get('publisher', '') }}" required>
+                        </div>
+                    </div>
+                {% elif reference_type == "article" %}
+                    <div class="field-grid conditional-fields">
+                        <div class="form-field">
+                            <label for="journal">Julkaisu</label>
+                            <input id="journal" name="journal" type="text"
+                                   maxlength="500"
+                                   value="{{ book.journal if book.journal is defined else book.get('journal', '') }}" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="volume">Volyymi</label>
+                            <input id="volume" name="volume" type="text"
+                                   maxlength="100"
+                                   value="{{ book.volume if book.volume is defined else book.get('volume', '') }}">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="number">Numero</label>
+                            <input id="number" name="number" type="text"
+                                   maxlength="100"
+                                   value="{{ book.number if book.number is defined else book.get('number', '') }}">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="pages">Sivut</label>
+                            <input id="pages" name="pages" type="text"
+                                   maxlength="100"
+                                   value="{{ book.pages if book.pages is defined else book.get('pages', '') }}">
+                        </div>
+                    </div>
+                {% elif reference_type == "conference_article" %}
+                    <div class="field-grid conditional-fields">
+                        <div class="form-field">
+                            <label for="booktitle">Kirja tai konferenssinimi</label>
+                            <input id="booktitle" name="booktitle" type="text"
+                                   maxlength="300"
+                                   value="{{ book.booktitle if book.booktitle is defined else book.get('booktitle', '') }}" required>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="form-actions">
+                    <button type="submit">Tallenna muutokset</button>
+                </div>
+            </form>
+        </section>
+
+        <a class="back-link" href="/">Takaisin etusivulle</a>
+    </main>
 </body>
 </html>
