@@ -64,7 +64,8 @@ FIELD_LABELS = {
     "booktitle": "Kirja tai konferenssinimi",
 }
 
-LISTING_STATE_FIELDS = ("q", "author", "title", "year", "tag")
+LISTING_STATE_FIELDS = ("q", "author", "title", "year", "tag", "types")
+REFERENCE_TYPES = ("book", "article", "conference_article")
 
 
 @app.context_processor
@@ -245,6 +246,21 @@ def validate_filter_data(author, title, year):
     return None
 
 
+def get_listing_state(source, prefix=""):
+    """Read listing filters while preserving repeated reference types."""
+    listing_state = {
+        field: source.get(f"{prefix}{field}", "").strip()
+        for field in LISTING_STATE_FIELDS
+        if field != "types"
+    }
+    listing_state["types"] = list(dict.fromkeys(
+        reference_type
+        for reference_type in source.getlist(f"{prefix}types")
+        if reference_type in REFERENCE_TYPES
+    ))
+    return listing_state
+
+
 @app.route('/')
 def index():
     query = flask.request.args.get("q", "").strip()
@@ -252,6 +268,7 @@ def index():
     title = flask.request.args.get("title", "").strip()
     year = flask.request.args.get("year", "").strip()
     tag = flask.request.args.get("tag", "").strip()
+    selected_types = get_listing_state(flask.request.args)["types"]
     filter_error = validate_filter_data(author, title, year)
     sort_by = flask.request.args.get("sort_by", "id").strip()
     sort_order = flask.request.args.get("sort_order", "desc").strip().lower()
@@ -324,6 +341,14 @@ def index():
             sort_by=sort_by,
             sort_order=sort_order,
         )
+    if selected_types:
+        if "book" not in selected_types:
+            books = []
+        if "article" not in selected_types:
+            articles = []
+        if "conference_article" not in selected_types:
+            conference_articles = []
+
     references = {}
     for reference_type, source_list in (
         ("book", books),
@@ -338,10 +363,17 @@ def index():
             }
             for reference in source_list
         ]
-    listing_state = {
-        field: flask.request.args.get(field, "").strip()
-        for field in LISTING_STATE_FIELDS
-    }
+    suggestion_values = []
+    seen_suggestions = set()
+    for reference_type in REFERENCE_TYPES:
+        for reference in references[reference_type]:
+            for field in ("cite_key", "title", "author"):
+                value = reference[field]
+                if value and value not in seen_suggestions:
+                    seen_suggestions.add(value)
+                    suggestion_values.append(value)
+
+    listing_state = get_listing_state(flask.request.args)
     listing_state.update(sort_by=sort_by, sort_order=sort_order)
 
     return flask.render_template(
@@ -351,6 +383,8 @@ def index():
         sort_by=sort_by,
         sort_order=sort_order,
         listing_state=listing_state,
+        selected_types=selected_types,
+        suggestions=suggestion_values,
         filter_error=filter_error,
     )
 
@@ -519,10 +553,7 @@ def delete_reference_tag(reference_type, reference_id, tag_id):
 
 def redirect_to_listing():
     """Redirect to the current listing with its filters and sort preserved."""
-    listing_state = {
-        field: flask.request.args.get(field, "").strip()
-        for field in LISTING_STATE_FIELDS
-    }
+    listing_state = get_listing_state(flask.request.args)
     listing_state.update(
         sort_by=flask.request.args.get("sort_by", "id").strip(),
         sort_order=flask.request.args.get("sort_order", "desc").strip(),
@@ -554,10 +585,7 @@ def edit_book(book_id):
 
     if reference is None:
         flask.abort(404)
-    listing_state = {
-        field: flask.request.args.get(field, "").strip()
-        for field in LISTING_STATE_FIELDS
-    }
+    listing_state = get_listing_state(flask.request.args)
     listing_state.update(
         sort_by=flask.request.args.get("sort_by", "id").strip(),
         sort_order=flask.request.args.get("sort_order", "desc").strip(),
@@ -574,10 +602,7 @@ def edit_book(book_id):
 @app.route("/books/<int:book_id>/update", methods=["POST"])
 def update_book(book_id):
     """Update an existing reference and redirect to the front page."""
-    listing_state = {
-        field: flask.request.form.get(f"listing_{field}", "").strip()
-        for field in LISTING_STATE_FIELDS
-    }
+    listing_state = get_listing_state(flask.request.form, prefix="listing_")
     listing_state.update(
         sort_by=flask.request.form.get("listing_sort_by", "id").strip(),
         sort_order=flask.request.form.get(

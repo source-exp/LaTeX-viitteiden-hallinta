@@ -49,6 +49,34 @@ Combine free-text search and all filters across reference types
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-title
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-year
 
+Filter by multiple reference types and preserve them in search
+    Fill Text  id=filter_author  Author ${FILTER_TOKEN}
+    Fill Text  id=filter_year  2024
+    Click  id=filter_type_book
+    Click  id=filter_type_conference
+    Click  text="Suodata"
+    Get Element Count  css=tbody tr  ==  2
+    Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
+    Filtering Reference Should Be Visible  ${FILTER_TOKEN}-conference
+    Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-article
+
+    Fill Text  id=search  ${FILTER_TOKEN}
+    Click  css=form[role="search"] button
+    Get Element Count  css=tbody tr  ==  2
+    Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
+    Filtering Reference Should Be Visible  ${FILTER_TOKEN}-conference
+    Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-article
+    ${book_row}=  Set Variable  css=tbody tr:has(td:text-is("${FILTER_TOKEN}-book"))
+    Click  ${book_row} >> text="Muokkaa"
+    Get Element Count  css=form.reference-form input[name="listing_types"]  ==  2
+    Get Element Count  css=form.reference-form input[name="listing_types"][value="book"]  ==  1
+    Get Element Count
+    ...  css=form.reference-form input[name="listing_types"][value="conference_article"]  ==  1
+
+Search suggestions include reference values
+    Get Element Count
+    ...  css=datalist#reference-suggestions option[value="${FILTER_TOKEN}-book"]  ==  1
+
 *** Keywords ***
 Create Filtering References
     Open And Configure Browser

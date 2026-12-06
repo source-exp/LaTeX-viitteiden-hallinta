@@ -6,111 +6,171 @@
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <title>Lisää kirja</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lisää viite</title>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='buttons-feedback.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='reference-forms.css') }}">
 </head>
-<body>
-    <h1>Lisää viite</h1>
+<body class="reference-form-page">
+    <main class="form-shell">
+        <header class="form-heading">
+            <p class="form-eyebrow">Viiteluettelo</p>
+            <h1>Lisää viite</h1>
+            <p class="form-intro">
+                Lisää kirjan, artikkelin tai konferenssiartikkelin tiedot.
+            </p>
+        </header>
 
-    {% if error %}
-        <p role="alert">{{ error }}</p>
-    {% endif %}
+        {% if error %}
+            <p class="form-feedback" role="alert">{{ error }}</p>
+        {% endif %}
 
-    <section aria-label="Hae viitetiedot tunnisteella">
-        <label for="identifier_type">Tunnisteen tyyppi</label>
-        <select id="identifier_type" name="identifier_type">
-            <option value="isbn">ISBN</option>
-            <option value="doi">DOI</option>
-        </select>
+        <section class="lookup-panel" aria-label="Hae viitetiedot tunnisteella">
+            <div class="panel-heading">
+                <h2>Hae tiedot tunnisteella</h2>
+                <p>Voit täydentää lomaketta ISBN- tai DOI-tunnisteella.</p>
+            </div>
+            <div class="lookup-grid">
+                <div class="form-field">
+                    <label for="identifier_type">Tunnisteen tyyppi</label>
+                    <select id="identifier_type" name="identifier_type">
+                        <option value="isbn">ISBN</option>
+                        <option value="doi">DOI</option>
+                    </select>
+                </div>
 
-        <label for="identifier">ISBN- tai DOI-tunniste</label>
-        <input id="identifier" name="identifier" type="text">
-        <button id="lookup-button" type="button">Hae viitetiedot</button>
-        <p id="lookup-status" role="status" aria-live="polite"></p>
-    </section>
+                <div class="form-field">
+                    <label for="identifier">ISBN- tai DOI-tunniste</label>
+                    <input id="identifier" name="identifier" type="text">
+                </div>
 
-    <form action="/books" method="post">
-        <label for="reference_type">Viitteen tyyppi</label>
-        <select id="reference_type" name="reference_type">
-            <option value="book"
-                    {% if not form or form.get('reference_type', 'book') == 'book' or form.get('type', 'book') == 'book' %}selected{% endif %}>
-                Kirja
-            </option>
-            <option value="article"
-                    {% if form and (form.get('reference_type') == 'article' or form.get('type') == 'article') %}selected{% endif %}>
-                Artikkeli
-            </option>
-            <option value="conference_article"
-                    {% if form and (form.get('reference_type') == 'conference_article' or form.get('type') == 'conference_article') %}selected{% endif %}>
-                Konferenssiartikkeli
-            </option>
-        </select>
+                <button id="lookup-button" type="button">Hae viitetiedot</button>
+                <p id="lookup-status" class="lookup-status"
+                   role="status" aria-live="polite"></p>
+            </div>
+        </section>
 
-        <label for="cite_key">Viiteavain</label>
-        <input id="cite_key" name="cite_key" type="text"
-               maxlength="100"
-               value="{{ form.get('cite_key', '') if form else '' }}" required>
+        <section class="form-card" aria-labelledby="reference-fields-title">
+            <div class="panel-heading">
+                <h2 id="reference-fields-title">Viitetiedot</h2>
+                <p>Täydennä lähteen perustiedot ja valitse viitetyyppi.</p>
+            </div>
+            <form action="/books" method="post" class="reference-form">
+                <div class="field-grid">
+                    <div class="form-field">
+                        <label for="reference_type">Viitteen tyyppi</label>
+                        <select id="reference_type" name="reference_type">
+                            <option value="book"
+                                    {% if not form or form.get('reference_type', 'book') == 'book' or form.get('type', 'book') == 'book' %}selected{% endif %}>
+                                Kirja
+                            </option>
+                            <option value="article"
+                                    {% if form and (form.get('reference_type') == 'article' or form.get('type') == 'article') %}selected{% endif %}>
+                                Artikkeli
+                            </option>
+                            <option value="conference_article"
+                                    {% if form and (form.get('reference_type') == 'conference_article' or form.get('type') == 'conference_article') %}selected{% endif %}>
+                                Konferenssiartikkeli
+                            </option>
+                        </select>
+                    </div>
 
-        <label for="author">Tekijä</label>
-        <input id="author" name="author" type="text"
-               maxlength="200"
-               value="{{ form.get('author', '') if form else '' }}" required>
+                    <div class="form-field">
+                        <label for="cite_key">Viiteavain</label>
+                        <input id="cite_key" name="cite_key" type="text"
+                               maxlength="100"
+                               value="{{ form.get('cite_key', '') if form else '' }}" required>
+                    </div>
 
-        <label for="title">Nimi</label>
-        <input id="title" name="title" type="text"
-               maxlength="300"
-               value="{{ form.get('title', '') if form else '' }}" required>
+                    <div class="form-field">
+                        <label for="author">Tekijä</label>
+                        <input id="author" name="author" type="text"
+                               maxlength="200"
+                               value="{{ form.get('author', '') if form else '' }}" required>
+                    </div>
 
-        <label for="year">Julkaisuvuosi</label>
-        <input id="year" name="year" type="number"
-               min="1" max="{{ current_year }}"
-               value="{{ form.get('year', '') if form else '' }}" required>
+                    <div class="form-field">
+                        <label for="title">Nimi</label>
+                        <input id="title" name="title" type="text"
+                               maxlength="300"
+                               value="{{ form.get('title', '') if form else '' }}" required>
+                    </div>
 
-        <div id="book-fields">
-            <label for="publisher">Kustantaja</label>
-            <input id="publisher" name="publisher" type="text"
-                   maxlength="500"
-                   value="{{ form.get('publisher', '') if form else '' }}">
-        </div>
+                    <div class="form-field">
+                        <label for="year">Julkaisuvuosi</label>
+                        <input id="year" name="year" type="number"
+                               min="1" max="{{ current_year }}"
+                               value="{{ form.get('year', '') if form else '' }}" required>
+                    </div>
+                </div>
 
-        <div id="article-fields">
-            <label for="journal">Julkaisu</label>
-            <input id="journal" name="journal" type="text"
-                   maxlength="500"
-                   value="{{ form.get('journal', '') if form else '' }}">
+                <div id="book-fields" class="field-grid conditional-fields">
+                    <div class="form-field">
+                        <label for="publisher">Kustantaja</label>
+                        <input id="publisher" name="publisher" type="text"
+                               maxlength="500"
+                               value="{{ form.get('publisher', '') if form else '' }}">
+                    </div>
+                </div>
 
-            <label for="volume">Volyymi</label>
-            <input id="volume" name="volume" type="text"
-                   maxlength="100"
-                   value="{{ form.get('volume', '') if form else '' }}">
+                <div id="article-fields" class="field-grid conditional-fields">
+                    <div class="form-field">
+                        <label for="journal">Julkaisu</label>
+                        <input id="journal" name="journal" type="text"
+                               maxlength="500"
+                               value="{{ form.get('journal', '') if form else '' }}">
+                    </div>
 
-            <label for="number">Numero</label>
-            <input id="number" name="number" type="text"
-                   maxlength="100"
-                   value="{{ form.get('number', '') if form else '' }}">
+                    <div class="form-field">
+                        <label for="volume">Volyymi</label>
+                        <input id="volume" name="volume" type="text"
+                               maxlength="100"
+                               value="{{ form.get('volume', '') if form else '' }}">
+                    </div>
 
-            <label for="pages">Sivut</label>
-            <input id="pages" name="pages" type="text"
-                   maxlength="100"
-                   value="{{ form.get('pages', '') if form else '' }}">
-        </div>
+                    <div class="form-field">
+                        <label for="number">Numero</label>
+                        <input id="number" name="number" type="text"
+                               maxlength="100"
+                               value="{{ form.get('number', '') if form else '' }}">
+                    </div>
 
-        <div id="conference-article-fields">
-            <label for="booktitle">Kirja tai konferenssinimi</label>
-            <input id="booktitle" name="booktitle" type="text"
-                   maxlength="300"
-                   value="{{ form.get('booktitle', '') if form else '' }}">
-        </div>
+                    <div class="form-field">
+                        <label for="pages">Sivut</label>
+                        <input id="pages" name="pages" type="text"
+                               maxlength="100"
+                               value="{{ form.get('pages', '') if form else '' }}">
+                    </div>
+                </div>
 
-        <label for="tags">
-            Tägit (erota pilkulla, enintään {{ max_tags_per_reference }})
-        </label>
-        <input id="tags" name="tags" type="text"
-               value="{{ form.get('tags', '') if form else '' }}">
+                <div id="conference-article-fields"
+                     class="field-grid conditional-fields">
+                    <div class="form-field">
+                        <label for="booktitle">Kirja tai konferenssinimi</label>
+                        <input id="booktitle" name="booktitle" type="text"
+                               maxlength="300"
+                               value="{{ form.get('booktitle', '') if form else '' }}">
+                    </div>
+                </div>
 
-        <button type="submit">Lisää viite</button>
-    </form>
+                <div class="form-field tag-field">
+                    <label for="tags">
+                        Tägit (erota pilkulla, enintään {{ max_tags_per_reference }})
+                    </label>
+                    <input id="tags" name="tags" type="text"
+                           value="{{ form.get('tags', '') if form else '' }}">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Lisää viite</button>
+                </div>
+            </form>
+        </section>
+
+        <a class="back-link" href="/">Takaisin etusivulle</a>
+    </main>
 
     <script>
         const referenceType = document.getElementById("reference_type");
@@ -181,6 +241,5 @@
         updateReferenceFields();
     </script>
 
-    <a href="/">Takaisin etusivulle</a>
 </body>
 </html>

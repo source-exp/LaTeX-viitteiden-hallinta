@@ -11,9 +11,6 @@ Add a journal article
     Reload
     Reference Row Should Show  lisaa-artikkeli  Artikkeli  Aino Laakso
     ...  Tietokannat tutkimuksessa  2022  Tietojenkäsittely, 12(3), 45-58
-
-Remove a journal article
-    [Documentation]  Removes the reference created by Add a journal article.
     Remove Reference And Verify It Is Gone  lisaa-artikkeli
 
 Add a conference article
