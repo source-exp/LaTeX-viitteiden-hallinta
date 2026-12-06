@@ -18,10 +18,14 @@ Sort references by name
     ...  Zulu  Zulu  Zulu  Mike  Mike  Mike  Alpha  Alpha  Alpha
 
 Sort references by insertion order
-    Sorting Results Should Be  id  asc
-    ...  Zulu  Zulu  Zulu  Alpha  Alpha  Alpha  Mike  Mike  Mike
-    Sorting Results Should Be  id  desc
-    ...  Mike  Mike  Mike  Alpha  Alpha  Alpha  Zulu  Zulu  Zulu
+    Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=id&sort_order=asc
+    Reference Type Results Should Be  Kirja  Zulu  Alpha  Mike
+    Reference Type Results Should Be  Artikkeli  Zulu  Alpha  Mike
+    Reference Type Results Should Be  Konferenssiartikkeli  Zulu  Alpha  Mike
+    Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=id&sort_order=desc
+    Reference Type Results Should Be  Kirja  Mike  Alpha  Zulu
+    Reference Type Results Should Be  Artikkeli  Mike  Alpha  Zulu
+    Reference Type Results Should Be  Konferenssiartikkeli  Mike  Alpha  Zulu
 
 *** Keywords ***
 Create Sorting References
@@ -83,3 +87,14 @@ Sorting Results Should Be
 Reference Title Should Be
     [Arguments]  ${row}  ${title}
     Get Text  css=tbody tr:nth-child(${row}) > td:nth-child(4)  ==  ${SORT_TOKEN} ${title}
+
+Reference Type Results Should Be
+    [Arguments]  ${type_label}  ${first}  ${second}  ${third}
+    ${titles}=  Evaluate JavaScript  ${None}
+    ...  (type) => Array.from(document.querySelectorAll("tbody tr"))
+    ...      .filter((row) => row.cells[0].textContent.trim() === type)
+    ...      .map((row) => row.cells[3].textContent.trim())
+    ...  arg=${type_label}
+    Should Be Equal  ${titles}[0]  ${SORT_TOKEN} ${first}
+    Should Be Equal  ${titles}[1]  ${SORT_TOKEN} ${second}
+    Should Be Equal  ${titles}[2]  ${SORT_TOKEN} ${third}
