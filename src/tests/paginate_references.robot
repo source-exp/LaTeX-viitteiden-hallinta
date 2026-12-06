@@ -5,6 +5,13 @@ Suite Teardown  Remove Pagination References
 Test Setup  Homepage
 
 *** Test Cases ***
+Fit The Reference List On A Desktop Viewport
+    Set Viewport Size  1440  900
+    Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
+    ${fits}=  Evaluate JavaScript  ${None}
+    ...  () => document.documentElement.scrollHeight <= window.innerHeight
+    Should Be True  ${fits}
+
 Hide Pagination Controls When Results Fit On One Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&types=book
     Get Element Count  css=tbody tr  ==  9

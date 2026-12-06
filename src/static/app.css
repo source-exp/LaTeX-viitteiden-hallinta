@@ -817,6 +817,75 @@ button:not(.tag-remove-button):disabled {
     padding: 0.5rem 0;
 }
 
+@media (min-width: 1101px) and (min-height: 800px) {
+    .app-shell {
+        padding-bottom: 0.9rem;
+        padding-top: 0.9rem;
+    }
+
+    .app-header {
+        align-items: center;
+        margin-bottom: 0.9rem;
+    }
+
+    .app-intro {
+        margin-top: 0.4rem;
+    }
+
+    .listing-tools {
+        margin-bottom: 0.8rem;
+    }
+
+    .tool-card,
+    .results-panel {
+        padding: 0.8rem 1rem;
+    }
+
+    .filter-card[open] .filter-toggle {
+        margin-bottom: 0.55rem;
+        padding-bottom: 0.55rem;
+    }
+
+    .results-toolbar {
+        margin-bottom: 0.1rem;
+    }
+
+    .reference-table th,
+    .reference-table td {
+        padding: 0.35rem 0.45rem;
+    }
+
+    .reference-table td a {
+        margin-bottom: 0.1rem;
+    }
+
+    .tag-add {
+        gap: 0.2rem;
+        margin-top: 0.15rem;
+    }
+
+    .tag-add input {
+        padding: 0.2rem 0.4rem;
+    }
+
+    .tag-add button {
+        min-height: 1.75rem;
+    }
+
+    .pagination {
+        margin-top: 0.5rem;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .pagination-summary {
+        margin-top: 0.25rem;
+    }
+}
+
 .visually-hidden {
     clip: rect(0, 0, 0, 0);
     clip-path: inset(50%);
