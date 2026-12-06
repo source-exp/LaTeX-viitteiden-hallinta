@@ -66,7 +66,7 @@ FIELD_LABELS = {
 }
 
 LISTING_STATE_FIELDS = (
-    "q", "author", "title", "year", "tag", "types", "page"
+    "q", "cite_key", "author", "title", "year", "tag", "types", "page"
 )
 REFERENCE_TYPES = ("book", "article", "conference_article")
 REFERENCES_PER_PAGE = 10
@@ -221,9 +221,13 @@ def validate_conference_article_data(form):
     return conference_article, None
 
 
-def validate_filter_data(author, title, year):
+def validate_filter_data(cite_key, author, title, year):
     """Return an error when a source filter is invalid."""
-    filters = {"author": author, "title": title}
+    filters = {
+        "cite_key": cite_key,
+        "author": author,
+        "title": title,
+    }
     if year:
         filters["year"] = year
 
@@ -268,12 +272,13 @@ def get_listing_state(source, prefix=""):
 @app.route('/')
 def index():
     query = flask.request.args.get("q", "").strip()
+    cite_key = flask.request.args.get("cite_key", "").strip()
     author = flask.request.args.get("author", "").strip()
     title = flask.request.args.get("title", "").strip()
     year = flask.request.args.get("year", "").strip()
     tag = flask.request.args.get("tag", "").strip()
     selected_types = get_listing_state(flask.request.args)["types"]
-    filter_error = validate_filter_data(author, title, year)
+    filter_error = validate_filter_data(cite_key, author, title, year)
     sort_by = flask.request.args.get("sort_by", "id").strip()
     sort_order = flask.request.args.get("sort_order", "desc").strip().lower()
 
@@ -299,6 +304,7 @@ def index():
     )
     filters = {
         "query": query or None,
+        "cite_key": cite_key or None,
         "author": author or None,
         "title": title or None,
         "year": year or None,

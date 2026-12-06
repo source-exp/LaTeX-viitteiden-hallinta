@@ -72,6 +72,8 @@
                         </datalist>
                         <input type="hidden" name="author"
                                value="{{ listing_state.author }}">
+                        <input type="hidden" name="cite_key"
+                               value="{{ listing_state.cite_key }}">
                         <input type="hidden" name="title"
                                value="{{ listing_state.title }}">
                         <input type="hidden" name="year"
@@ -110,7 +112,7 @@
 
             <div class="listing-tools">
                 <details class="tool-card filter-card"
-                         {% if listing_state.author or listing_state.title or listing_state.year or listing_state.tag or selected_types or filter_error %}open{% endif %}>
+                         {% if listing_state.cite_key or listing_state.author or listing_state.title or listing_state.year or listing_state.tag or selected_types or filter_error %}open{% endif %}>
                     <summary id="filter-toggle" class="filter-toggle">
                         <span class="filter-toggle-copy">
                             <span class="filter-toggle-label">
@@ -129,6 +131,12 @@
                         <input type="hidden" name="sort_by" value="{{ sort_by }}">
                         <input type="hidden" name="sort_order"
                                value="{{ sort_order }}">
+                        <div class="form-field">
+                            <label for="filter_cite_key">Viiteavain</label>
+                            <input id="filter_cite_key" name="cite_key" type="text"
+                                   maxlength="100"
+                                   value="{{ listing_state.cite_key }}">
+                        </div>
                         <div class="form-field">
                             <label for="filter_author">Tekijä</label>
                             <input id="filter_author" name="author" type="text"
@@ -203,6 +211,8 @@
                                    value="{{ query if query else '' }}">
                             <input type="hidden" name="author"
                                    value="{{ listing_state.author }}">
+                            <input type="hidden" name="cite_key"
+                                   value="{{ listing_state.cite_key }}">
                             <input type="hidden" name="title"
                                    value="{{ listing_state.title }}">
                             <input type="hidden" name="year"
@@ -313,7 +323,7 @@
             </tbody>
         </table>
                     </div>
-        {% elif not filter_error and (query or listing_state.author or listing_state.title or listing_state.year or listing_state.tag) %}
+        {% elif not filter_error and (query or listing_state.cite_key or listing_state.author or listing_state.title or listing_state.year or listing_state.tag) %}
                 <p class="empty-list" role="status">Hakutuloksia ei löydy.</p>
         {% elif not filter_error %}
                 <p class="empty-list">Ei vielä lisättyjä lähteitä.</p>
