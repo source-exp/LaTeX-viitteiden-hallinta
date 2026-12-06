@@ -16,8 +16,9 @@ Filter references by part of a tag and combine with other filters
     Add Reference  book  filter-tag-other  Filter Author  Book with another tag
     ...  2024  publisher=Publisher  tags=seminar
 
+    Click  id=filter-toggle
     Fill Text  id=filter_tag  research
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Get Element Count  css=tbody tr  ==  3
     Get Text  css=tbody  contains  filter-tag-book
     Get Text  css=tbody  contains  filter-tag-article
@@ -26,7 +27,7 @@ Filter references by part of a tag and combine with other filters
 
     Fill Text  id=filter_author  Filter Author
     Fill Text  id=filter_year  2024
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Get Element Count  css=tbody tr  ==  1
     Get Text  css=tbody  contains  filter-tag-book
     Get Property  id=filter_tag  value  ==  research

@@ -5,9 +5,17 @@ Suite Teardown  Remove Filtering References
 Test Setup  Homepage
 
 *** Test Cases ***
+Filter options can be expanded and collapsed
+    Get Element Count  css=details.filter-card[open]  ==  0
+    Click  id=filter-toggle
+    Get Element Count  css=details.filter-card[open]  ==  1
+    Click  id=filter-toggle
+    Get Element Count  css=details.filter-card[open]  ==  0
+
 Filter references by author
+    Click  id=filter-toggle
     Fill Text  id=filter_author  Author ${FILTER_TOKEN}
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Get Element Count  css=tbody tr  ==  5
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-article
@@ -15,8 +23,9 @@ Filter references by author
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-author
 
 Filter references by title
+    Click  id=filter-toggle
     Fill Text  id=filter_title  ${FILTER_TOKEN} Shared title
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Get Element Count  css=tbody tr  ==  5
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-article
@@ -24,8 +33,9 @@ Filter references by title
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-title
 
 Filter references by publication year
+    Click  id=filter-toggle
     Fill Text  id=filter_year  2024
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Fill Text  id=search  ${FILTER_TOKEN}
     Click  css=form[role="search"] button
     Get Element Count  css=tbody tr  ==  5
@@ -35,10 +45,11 @@ Filter references by publication year
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-year
 
 Combine free-text search and all filters across reference types
+    Click  id=filter-toggle
     Fill Text  id=filter_author  Author ${FILTER_TOKEN}
     Fill Text  id=filter_title  ${FILTER_TOKEN} Shared title
     Fill Text  id=filter_year  2024
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Fill Text  id=search  ${FILTER_TOKEN}
     Click  css=form[role="search"] button
     Get Element Count  css=tbody tr  ==  3
@@ -50,11 +61,12 @@ Combine free-text search and all filters across reference types
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-year
 
 Filter by multiple reference types and preserve them in search
+    Click  id=filter-toggle
     Fill Text  id=filter_author  Author ${FILTER_TOKEN}
     Fill Text  id=filter_year  2024
     Click  id=filter_type_book
     Click  id=filter_type_conference
-    Click  text="Suodata"
+    Click  text="Suodata tulokset"
     Get Element Count  css=tbody tr  ==  2
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-book
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-conference
