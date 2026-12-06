@@ -34,181 +34,208 @@
     </p>
     {% endif %}
 {% endmacro %}
-<html>
+<html lang="fi">
     <head>
-        <title>LaTeX viitteiden hallinta</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>LaTeX-viitteiden hallinta</title>
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='buttons-feedback.css') }}">
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='listing-controls.css') }}">
-        <style>
-            .tags {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.4rem;
-                list-style: none;
-                margin: 0;
-                padding: 0;
-            }
-
-            .tags li {
-                align-items: center;
-                border: 1px solid #888;
-                border-radius: 1rem;
-                display: inline-flex;
-                gap: 0.25rem;
-                padding: 0.15rem 0.5rem;
-            }
-
-            .tags .empty-tags {
-                border: 0;
-                padding: 0;
-            }
-
-            .tags form {
-                display: inline;
-            }
-
-            .tags button {
-                border: 0;
-                background: transparent;
-                cursor: pointer;
-                padding: 0;
-            }
-
-            .tag-add {
-                margin-top: 0.4rem;
-                white-space: nowrap;
-            }
-
-            .visually-hidden {
-                clip: rect(0, 0, 0, 0);
-                clip-path: inset(50%);
-                height: 1px;
-                overflow: hidden;
-                position: absolute;
-                white-space: nowrap;
-                width: 1px;
-            }
-        </style>
+              href="{{ url_for('static', filename='app.css') }}">
     </head>
 
-    <body>
-        <h1>Viiteluettelo</h1>
-        <div><a href="/bibtex">Luo BibTeX tiedosto</a></div>
-        <div><a href="/books/new">Lisää viite</a></div>
-
-        {% with messages = get_flashed_messages() %}
-            {% for message in messages %}
-                <p role="status">{{ message }}</p>
-            {% endfor %}
-        {% endwith %}
-
-        <form action="/" method="get" role="search">
-            <label for="search">Hae lähdeviitteitä</label>
-            <input id="search" name="q" type="search"
-                   list="reference-suggestions"
-                   value="{{ query if query else '' }}" placeholder="Hakusana">
-            <datalist id="reference-suggestions">
-                {% for suggestion in suggestions %}
-                <option value="{{ suggestion }}">
-                {% endfor %}
-            </datalist>
-            <input type="hidden" name="author" value="{{ listing_state.author }}">
-            <input type="hidden" name="title" value="{{ listing_state.title }}">
-            <input type="hidden" name="year" value="{{ listing_state.year }}">
-            <input type="hidden" name="tag" value="{{ listing_state.tag }}">
-            {% for reference_type in selected_types %}
-            <input type="hidden" name="types" value="{{ reference_type }}">
-            {% endfor %}
-            <input type="hidden" name="sort_by" value="{{ sort_by }}">
-            <input type="hidden" name="sort_order" value="{{ sort_order }}">
-            <button type="submit">Hae</button>
-            {% if query %}
-            <a href="/">Tyhjennä haku</a>
-            {% endif %}
-        </form>
-
-        <form action="/" method="get">
-            <input type="hidden" name="q" value="{{ query if query else '' }}">
-            <input type="hidden" name="sort_by" value="{{ sort_by }}">
-            <input type="hidden" name="sort_order" value="{{ sort_order }}">
-            <label for="filter_author">Tekijä</label>
-            <input id="filter_author" name="author" type="text"
-                   value="{{ listing_state.author }}">
-            <label for="filter_title">Nimi</label>
-            <input id="filter_title" name="title" type="text"
-                   value="{{ listing_state.title }}">
-            <label for="filter_year">Julkaisuvuosi</label>
-            <input id="filter_year" name="year" type="text"
-                   value="{{ listing_state.year }}">
-            <label for="filter_tag">Tägi</label>
-            <input id="filter_tag" name="tag" type="text"
-                   value="{{ listing_state.tag }}">
-            <fieldset class="listing-filter-types">
-                <legend>Viitetyypit</legend>
-                <div class="filter-type-options">
-                    <label>
-                        <input id="filter_type_book" name="types" type="checkbox"
-                               value="book"
-                               {% if "book" in selected_types %}checked{% endif %}>
-                        Kirja
-                    </label>
-                    <label>
-                        <input id="filter_type_article" name="types" type="checkbox"
-                               value="article"
-                               {% if "article" in selected_types %}checked{% endif %}>
-                        Artikkeli
-                    </label>
-                    <label>
-                        <input id="filter_type_conference" name="types" type="checkbox"
-                               value="conference_article"
-                               {% if "conference_article" in selected_types %}checked{% endif %}>
-                        Konferenssiartikkeli
-                    </label>
+    <body class="app-page">
+        <main class="app-shell">
+            <header class="app-header">
+                <div>
+                    <p class="app-eyebrow">LaTeX-viitteiden hallinta</p>
+                    <h1>Viiteluettelo</h1>
+                    <p class="app-intro">
+                        Hallitse lähteitäsi ja vie ne BibTeX-muodossa.
+                    </p>
                 </div>
-                <p class="filter-type-help">
-                    Jos et valitse tyyppiä, näytetään kaikki viitteet.
-                </p>
-            </fieldset>
-            <button type="submit">Suodata</button>
-        </form>
+                <div class="header-tools">
+                    <form action="/" method="get" role="search"
+                          class="search-form header-search">
+                        <div class="form-field">
+                            <label class="visually-hidden" for="search">
+                                Hae viitteitä
+                            </label>
+                            <input id="search" name="q" type="search"
+                                   list="reference-suggestions"
+                                   value="{{ query if query else '' }}"
+                                   placeholder="Hae viitteitä">
+                        </div>
+                        <datalist id="reference-suggestions">
+                            {% for suggestion in suggestions %}
+                            <option value="{{ suggestion }}">
+                            {% endfor %}
+                        </datalist>
+                        <input type="hidden" name="author"
+                               value="{{ listing_state.author }}">
+                        <input type="hidden" name="title"
+                               value="{{ listing_state.title }}">
+                        <input type="hidden" name="year"
+                               value="{{ listing_state.year }}">
+                        <input type="hidden" name="tag"
+                               value="{{ listing_state.tag }}">
+                        {% for reference_type in selected_types %}
+                        <input type="hidden" name="types"
+                               value="{{ reference_type }}">
+                        {% endfor %}
+                        <input type="hidden" name="sort_by" value="{{ sort_by }}">
+                        <input type="hidden" name="sort_order"
+                               value="{{ sort_order }}">
+                        <button type="submit">Hae</button>
+                        {% if query %}
+                        <a class="search-clear" href="/">Tyhjennä haku</a>
+                        {% endif %}
+                    </form>
+                    <nav class="primary-actions" aria-label="Päätoiminnot">
+                        <a class="button-link" href="/bibtex">
+                            Luo BibTeX-tiedosto
+                        </a>
+                        <a class="button-link button-link-primary"
+                           href="/books/new">
+                            Lisää viite
+                        </a>
+                    </nav>
+                </div>
+            </header>
 
-        {% if filter_error %}
-        <p role="alert">{{ filter_error }}</p>
-        {% endif %}
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <p role="status">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
 
-        <form action="/" method="get">
-            <input type="hidden" name="q" value="{{ query if query else '' }}">
-            <input type="hidden" name="author" value="{{ listing_state.author }}">
-            <input type="hidden" name="title" value="{{ listing_state.title }}">
-            <input type="hidden" name="year" value="{{ listing_state.year }}">
-            <input type="hidden" name="tag" value="{{ listing_state.tag }}">
-            {% for reference_type in selected_types %}
-            <input type="hidden" name="types" value="{{ reference_type }}">
-            {% endfor %}
-            <label for="sort_by">Lajittele</label>
-            <select id="sort_by" name="sort_by">
-                <option value="id" {% if sort_by == "id" %}selected{% endif %}>Lisäysjärjestys</option>
-                <option value="cite_key" {% if sort_by == "cite_key" %}selected{% endif %}>Viiteavain</option>
-                <option value="author" {% if sort_by == "author" %}selected{% endif %}>Tekijä</option>
-                <option value="title" {% if sort_by == "title" %}selected{% endif %}>Nimi</option>
-                <option value="year" {% if sort_by == "year" %}selected{% endif %}>Vuosi</option>
-            </select>
-            <label for="sort_order">Järjestys</label>
-            <select id="sort_order" name="sort_order">
-                <option value="asc" {% if sort_order == "asc" %}selected{% endif %}>Nouseva</option>
-                <option value="desc" {% if sort_order == "desc" %}selected{% endif %}>Laskeva</option>
-            </select>
-            <button type="submit">Järjestä</button>
-        </form>
+            <div class="listing-tools">
+                <details class="tool-card filter-card"
+                         {% if listing_state.author or listing_state.title or listing_state.year or listing_state.tag or selected_types or filter_error %}open{% endif %}>
+                    <summary id="filter-toggle" class="filter-toggle">
+                        <span class="filter-toggle-copy">
+                            <span class="filter-toggle-label">
+                                Suodata viitteitä
+                            </span>
+                            <span class="filter-toggle-hint">
+                                Avaa viitteiden suodatusvaihtoehdot
+                            </span>
+                        </span>
+                        <span class="filter-chevron" aria-hidden="true"></span>
+                    </summary>
+                    <div class="filter-dropdown-content">
+                    <form action="/" method="get" class="filter-form">
+                        <input type="hidden" name="q"
+                               value="{{ query if query else '' }}">
+                        <input type="hidden" name="sort_by" value="{{ sort_by }}">
+                        <input type="hidden" name="sort_order"
+                               value="{{ sort_order }}">
+                        <div class="form-field">
+                            <label for="filter_author">Tekijä</label>
+                            <input id="filter_author" name="author" type="text"
+                                   value="{{ listing_state.author }}">
+                        </div>
+                        <div class="form-field">
+                            <label for="filter_title">Nimi</label>
+                            <input id="filter_title" name="title" type="text"
+                                   value="{{ listing_state.title }}">
+                        </div>
+                        <div class="form-field">
+                            <label for="filter_year">Julkaisuvuosi</label>
+                            <input id="filter_year" name="year" type="text"
+                                   value="{{ listing_state.year }}">
+                        </div>
+                        <div class="form-field">
+                            <label for="filter_tag">Tägi</label>
+                            <input id="filter_tag" name="tag" type="text"
+                                   value="{{ listing_state.tag }}">
+                        </div>
+                        <fieldset class="listing-filter-types">
+                            <legend>Viitetyypit</legend>
+                            <div class="filter-type-options">
+                                <label>
+                                    <input id="filter_type_book" name="types"
+                                           type="checkbox" value="book"
+                                           {% if "book" in selected_types %}checked{% endif %}>
+                                    Kirja
+                                </label>
+                                <label>
+                                    <input id="filter_type_article" name="types"
+                                           type="checkbox" value="article"
+                                           {% if "article" in selected_types %}checked{% endif %}>
+                                    Artikkeli
+                                </label>
+                                <label>
+                                    <input id="filter_type_conference" name="types"
+                                           type="checkbox"
+                                           value="conference_article"
+                                           {% if "conference_article" in selected_types %}checked{% endif %}>
+                                    Konferenssiartikkeli
+                                </label>
+                            </div>
+                            <p class="filter-type-help">
+                                Jos et valitse tyyppiä, näytetään kaikki viitteet.
+                            </p>
+                        </fieldset>
+                        <div class="filter-actions">
+                            <button type="submit">Suodata tulokset</button>
+                        </div>
+                    </form>
 
-        {% set reference_count =
-            (references.book | length) +
-            (references.article | length) +
-            (references.conference_article | length) %}
+                    {% if filter_error %}
+                    <p role="alert">{{ filter_error }}</p>
+                    {% endif %}
+                    </div>
+                </details>
+            </div>
+
+            <section class="results-section" aria-labelledby="results-title">
+                <h2 class="section-heading" id="results-title">Viitteet</h2>
+                <div class="results-panel">
+                    <div class="results-toolbar">
+                        <h2 class="sort-heading">Järjestä viitteet</h2>
+                        <form action="/" method="get" class="sort-form"
+                              aria-label="Järjestä viitteet">
+                            <input type="hidden" name="q"
+                                   value="{{ query if query else '' }}">
+                            <input type="hidden" name="author"
+                                   value="{{ listing_state.author }}">
+                            <input type="hidden" name="title"
+                                   value="{{ listing_state.title }}">
+                            <input type="hidden" name="year"
+                                   value="{{ listing_state.year }}">
+                            <input type="hidden" name="tag"
+                                   value="{{ listing_state.tag }}">
+                            {% for reference_type in selected_types %}
+                            <input type="hidden" name="types"
+                                   value="{{ reference_type }}">
+                            {% endfor %}
+                            <div class="form-field">
+                                <label for="sort_by">Lajittele</label>
+                                <select id="sort_by" name="sort_by">
+                                    <option value="id" {% if sort_by == "id" %}selected{% endif %}>Lisäysjärjestys</option>
+                                    <option value="cite_key" {% if sort_by == "cite_key" %}selected{% endif %}>Viiteavain</option>
+                                    <option value="author" {% if sort_by == "author" %}selected{% endif %}>Tekijä</option>
+                                    <option value="title" {% if sort_by == "title" %}selected{% endif %}>Nimi</option>
+                                    <option value="year" {% if sort_by == "year" %}selected{% endif %}>Vuosi</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="sort_order">Järjestys</label>
+                                <select id="sort_order" name="sort_order">
+                                    <option value="asc" {% if sort_order == "asc" %}selected{% endif %}>Nouseva</option>
+                                    <option value="desc" {% if sort_order == "desc" %}selected{% endif %}>Laskeva</option>
+                                </select>
+                            </div>
+                            <button type="submit">Järjestä</button>
+                        </form>
+                    </div>
+                {% set reference_count =
+                    (references.book | length) +
+                    (references.article | length) +
+                    (references.conference_article | length) %}
         {% if reference_count %}
-        <table>
+            <div class="table-wrap">
+        <table class="reference-table">
             <thead>
                 <tr>
                     <th>Tyyppi</th>
@@ -281,11 +308,15 @@
                 {% endfor %}
             </tbody>
         </table>
+                    </div>
         {% elif not filter_error and (query or listing_state.author or listing_state.title or listing_state.year or listing_state.tag) %}
-        <p role="status">Hakutuloksia ei löydy.</p>
+                <p class="empty-list" role="status">Hakutuloksia ei löydy.</p>
         {% elif not filter_error %}
-        <p>Ei vielä lisättyjä lähteitä.</p>
+                <p class="empty-list">Ei vielä lisättyjä lähteitä.</p>
         {% endif %}
+                </div>
+                    </section>
+                </main>
     </body>
 
 </html>
