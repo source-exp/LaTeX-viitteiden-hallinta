@@ -25,9 +25,8 @@ Clear filters and restore all reference types
 
 Clear every filter while keeping the search and sort
     Go To
-    ...  http://localhost:5001/?q=${FILTER_TOKEN}&cite_key=${FILTER_TOKEN}-book&author=Author%20${FILTER_TOKEN}&title=${FILTER_TOKEN}%20Shared%20title&year=2024&tag=missing&types=book&sort_by=title&sort_order=asc
+    ...  http://localhost:5001/?q=${FILTER_TOKEN}&author=Author%20${FILTER_TOKEN}&title=${FILTER_TOKEN}%20Shared%20title&year=2024&tag=missing&types=book&sort_by=title&sort_order=asc
     Click  text="Tyhjennä suodatus"
-    Get Property  id=filter_cite_key  value  ==  ${EMPTY}
     Get Property  id=filter_author  value  ==  ${EMPTY}
     Get Property  id=filter_title  value  ==  ${EMPTY}
     Get Property  id=filter_year  value  ==  ${EMPTY}
@@ -38,7 +37,7 @@ Clear every filter while keeping the search and sort
     Should Contain  ${url}  q=${FILTER_TOKEN}
     Should Contain  ${url}  sort_by=title
     Should Contain  ${url}  sort_order=asc
-    Should Not Contain  ${url}  cite_key=
+    Should Not Contain  ${url}  author=
 
 Filter references by author
     Click  id=filter-toggle
