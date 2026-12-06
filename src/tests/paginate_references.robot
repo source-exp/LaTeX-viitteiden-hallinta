@@ -8,9 +8,15 @@ Test Setup  Homepage
 Fit The Reference List On A Desktop Viewport
     Set Viewport Size  1440  900
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
+    ${scroll_height}=  Evaluate JavaScript  ${None}
+    ...  () => document.documentElement.scrollHeight
+    ${viewport_height}=  Evaluate JavaScript  ${None}
+    ...  () => window.innerHeight
     ${fits}=  Evaluate JavaScript  ${None}
     ...  () => document.documentElement.scrollHeight <= window.innerHeight
-    Should Be True  ${fits}
+    Should Be True
+    ...  ${fits}
+    ...  Reference list exceeds the viewport (${scroll_height}px > ${viewport_height}px)
 
 Hide Pagination Controls When Results Fit On One Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&types=book

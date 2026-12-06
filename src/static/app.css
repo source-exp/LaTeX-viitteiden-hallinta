@@ -832,6 +832,10 @@ button:not(.tag-remove-button):disabled {
         margin-top: 0.4rem;
     }
 
+    .filter-toggle-hint {
+        display: none;
+    }
+
     .listing-tools {
         margin-bottom: 0.8rem;
     }
@@ -852,24 +856,40 @@ button:not(.tag-remove-button):disabled {
 
     .reference-table th,
     .reference-table td {
-        padding: 0.35rem 0.45rem;
+        padding: 0.25rem 0.35rem;
     }
 
     .reference-table td a {
-        margin-bottom: 0.1rem;
+        font-size: 0.78rem;
+        margin: 0 0.2rem 0.05rem 0;
+    }
+
+    .reference-table td form button {
+        font-size: 0.75rem;
+        min-height: 1.65rem;
+        padding: 0.2rem 0.4rem;
     }
 
     .tag-add {
-        gap: 0.2rem;
+        flex-wrap: nowrap;
+        gap: 0.15rem;
         margin-top: 0.15rem;
     }
 
     .tag-add input {
-        padding: 0.2rem 0.4rem;
+        flex: 0 1 4.5rem;
+        font-size: 0.75rem;
+        min-height: 1.65rem;
+        min-width: 3rem;
+        padding: 0.1rem 0.25rem;
+        width: 4.5rem;
     }
 
     .tag-add button {
-        min-height: 1.75rem;
+        font-size: 0.72rem;
+        min-height: 1.65rem;
+        padding: 0.2rem 0.35rem;
+        white-space: nowrap;
     }
 
     .pagination {
