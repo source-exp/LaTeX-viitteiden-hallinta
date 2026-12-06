@@ -177,6 +177,10 @@
                             </p>
                         </fieldset>
                         <div class="filter-actions">
+                            <a class="button-link"
+                               href="{{ url_for('index', q=query, sort_by=sort_by, sort_order=sort_order) }}">
+                                Tyhjennä suodatus
+                            </a>
                             <button type="submit">Suodata tulokset</button>
                         </div>
                     </form>
@@ -251,14 +255,14 @@
             <tbody>
                 {% for book in references.book %}
                 <tr>
-                    <td>Kirja</td>
-                    <td>{{ book.cite_key }}</td>
-                    <td>{{ book.author }}</td>
-                    <td>{{ book.title }}</td>
-                    <td>{{ book.year }}</td>
-                    <td>{{ book.publisher }}</td>
-                    <td>{{ tag_controls('book', book) }}</td>
-                    <td>
+                    <td data-label="Tyyppi">Kirja</td>
+                    <td data-label="Viiteavain">{{ book.cite_key }}</td>
+                    <td data-label="Tekijä">{{ book.author }}</td>
+                    <td data-label="Nimi">{{ book.title }}</td>
+                    <td data-label="Vuosi">{{ book.year }}</td>
+                    <td data-label="Lisätiedot">{{ book.publisher }}</td>
+                    <td data-label="Tägit">{{ tag_controls('book', book) }}</td>
+                    <td data-label="Toiminnot">
                         <a href="{{ url_for('generate_bibtex_for', id=book.id, type='book') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
                         <form action="/books/{{ book.id }}/delete?type=book" method="post"
@@ -270,14 +274,14 @@
                 {% endfor %}
                 {% for article in references.article %}
                 <tr>
-                    <td>Artikkeli</td>
-                    <td>{{ article.cite_key }}</td>
-                    <td>{{ article.author }}</td>
-                    <td>{{ article.title }}</td>
-                    <td>{{ article.year }}</td>
-                    <td>{{ article.journal }}{% if article.volume %}, {{ article.volume }}{% endif %}{% if article.number %}({{ article.number }}){% endif %}{% if article.pages %}, {{ article.pages }}{% endif %}</td>
-                    <td>{{ tag_controls('article', article) }}</td>
-                    <td>
+                    <td data-label="Tyyppi">Artikkeli</td>
+                    <td data-label="Viiteavain">{{ article.cite_key }}</td>
+                    <td data-label="Tekijä">{{ article.author }}</td>
+                    <td data-label="Nimi">{{ article.title }}</td>
+                    <td data-label="Vuosi">{{ article.year }}</td>
+                    <td data-label="Lisätiedot">{{ article.journal }}{% if article.volume %}, {{ article.volume }}{% endif %}{% if article.number %}({{ article.number }}){% endif %}{% if article.pages %}, {{ article.pages }}{% endif %}</td>
+                    <td data-label="Tägit">{{ tag_controls('article', article) }}</td>
+                    <td data-label="Toiminnot">
                         <a href="{{ url_for('generate_bibtex_for', id=article.id, type='article') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
                         <form action="/books/{{ article.id }}/delete?type=article" method="post"
@@ -289,14 +293,14 @@
                 {% endfor %}
                 {% for conference_article in references.conference_article %}
                 <tr>
-                    <td>Konferenssiartikkeli</td>
-                    <td>{{ conference_article.cite_key }}</td>
-                    <td>{{ conference_article.author }}</td>
-                    <td>{{ conference_article.title }}</td>
-                    <td>{{ conference_article.year }}</td>
-                    <td>{{ conference_article.booktitle }}</td>
-                    <td>{{ tag_controls('conference_article', conference_article) }}</td>
-                    <td>
+                    <td data-label="Tyyppi">Konferenssiartikkeli</td>
+                    <td data-label="Viiteavain">{{ conference_article.cite_key }}</td>
+                    <td data-label="Tekijä">{{ conference_article.author }}</td>
+                    <td data-label="Nimi">{{ conference_article.title }}</td>
+                    <td data-label="Vuosi">{{ conference_article.year }}</td>
+                    <td data-label="Lisätiedot">{{ conference_article.booktitle }}</td>
+                    <td data-label="Tägit">{{ tag_controls('conference_article', conference_article) }}</td>
+                    <td data-label="Toiminnot">
                         <a href="{{ url_for('generate_bibtex_for', id=conference_article.id, type='conference_article') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
                         <form action="/books/{{ conference_article.id }}/delete?type=conference_article" method="post"
