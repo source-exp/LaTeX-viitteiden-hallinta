@@ -320,25 +320,15 @@ def index():
     page = min(page, total_pages)
     page_start = (page - 1) * REFERENCES_PER_PAGE
     references = {reference_type: [] for reference_type in REFERENCE_TYPES}
-    category_start = 0
     if not filter_error:
         for reference_type, _, search_function in reference_queries:
-            category_count = counts[reference_type]
-            category_end = category_start + category_count
-            result_start = max(page_start, category_start)
-            result_end = min(
-                page_start + REFERENCES_PER_PAGE,
-                category_end,
-            )
-            if result_start < result_end:
+            if counts[reference_type]:
                 references[reference_type] = search_function(
                     **filters,
                     sort_by=sort_by,
                     sort_order=sort_order,
-                    limit=result_end - result_start,
-                    offset=result_start - category_start,
+                    limit=page_start + REFERENCES_PER_PAGE,
                 )
-            category_start = category_end
 
     for reference_type, source_list in (
         ("book", references["book"]),
@@ -353,15 +343,46 @@ def index():
             }
             for reference in source_list
         ]
+    ordered_references = [
+        {
+            **reference,
+            "reference_type": reference_type,
+            "type_label": {
+                "book": "Kirja",
+                "article": "Artikkeli",
+                "conference_article": "Konferenssiartikkeli",
+            }[reference_type],
+        }
+        for reference_type in REFERENCE_TYPES
+        for reference in references[reference_type]
+    ]
+    ordered_references.sort(
+        key=lambda reference: reference["reference_type"]
+    )
+    ordered_references.sort(
+        key=lambda reference: reference["id"],
+        reverse=True,
+    )
+    ordered_references.sort(
+        key=lambda reference: reference[sort_by],
+        reverse=sort_order == "desc",
+    )
+    ordered_references = ordered_references[page_start:page_start + REFERENCES_PER_PAGE]
+    references = {
+        reference_type: [
+            reference for reference in ordered_references
+            if reference["reference_type"] == reference_type
+        ]
+        for reference_type in REFERENCE_TYPES
+    }
     suggestion_values = []
     seen_suggestions = set()
-    for reference_type in REFERENCE_TYPES:
-        for reference in references[reference_type]:
-            for field in ("cite_key", "title", "author"):
-                value = reference[field]
-                if value and value not in seen_suggestions:
-                    seen_suggestions.add(value)
-                    suggestion_values.append(value)
+    for reference in ordered_references:
+        for field in ("cite_key", "title", "author"):
+            value = reference[field]
+            if value and value not in seen_suggestions:
+                seen_suggestions.add(value)
+                suggestion_values.append(value)
 
     listing_state = get_listing_state(flask.request.args)
     listing_state.update(sort_by=sort_by, sort_order=sort_order, page=page)
@@ -406,6 +427,7 @@ def index():
     return flask.render_template(
         "index.html",
         references=references,
+        ordered_references=ordered_references,
         query=query,
         sort_by=sort_by,
         sort_order=sort_order,

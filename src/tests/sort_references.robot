@@ -6,16 +6,22 @@ Test Setup  Homepage
 
 *** Test Cases ***
 Sort references by publication year
-    Sorting Results Should Be  year  asc  Zulu  Mike  Alpha
-    Sorting Results Should Be  year  desc  Alpha  Mike  Zulu
+    Sorting Results Should Be  year  asc
+    ...  Zulu  Zulu  Zulu  Mike  Mike  Mike  Alpha  Alpha  Alpha
+    Sorting Results Should Be  year  desc
+    ...  Alpha  Alpha  Alpha  Mike  Mike  Mike  Zulu  Zulu  Zulu
 
 Sort references by name
-    Sorting Results Should Be  title  asc  Alpha  Mike  Zulu
-    Sorting Results Should Be  title  desc  Zulu  Mike  Alpha
+    Sorting Results Should Be  title  asc
+    ...  Alpha  Alpha  Alpha  Mike  Mike  Mike  Zulu  Zulu  Zulu
+    Sorting Results Should Be  title  desc
+    ...  Zulu  Zulu  Zulu  Mike  Mike  Mike  Alpha  Alpha  Alpha
 
 Sort references by insertion order
-    Sorting Results Should Be  id  asc  Zulu  Alpha  Mike
-    Sorting Results Should Be  id  desc  Mike  Alpha  Zulu
+    Sorting Results Should Be  id  asc
+    ...  Zulu  Zulu  Zulu  Alpha  Alpha  Alpha  Mike  Mike  Mike
+    Sorting Results Should Be  id  desc
+    ...  Mike  Mike  Mike  Alpha  Alpha  Alpha  Zulu  Zulu  Zulu
 
 *** Keywords ***
 Create Sorting References
@@ -67,18 +73,12 @@ Remove Sorting Reference
     END
 
 Sorting Results Should Be
-    [Arguments]  ${sort_by}  ${sort_order}  ${first}  ${second}  ${third}
+    [Arguments]  ${sort_by}  ${sort_order}  @{titles}
     Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}
     Get Element Count  css=tbody tr  ==  9
-    Reference Title Should Be  1  ${first}
-    Reference Title Should Be  2  ${second}
-    Reference Title Should Be  3  ${third}
-    Reference Title Should Be  4  ${first}
-    Reference Title Should Be  5  ${second}
-    Reference Title Should Be  6  ${third}
-    Reference Title Should Be  7  ${first}
-    Reference Title Should Be  8  ${second}
-    Reference Title Should Be  9  ${third}
+    FOR  ${row}  ${title}  IN ENUMERATE  @{titles}  start=1
+        Reference Title Should Be  ${row}  ${SORT_TOKEN} ${title}
+    END
 
 Reference Title Should Be
     [Arguments]  ${row}  ${title}
