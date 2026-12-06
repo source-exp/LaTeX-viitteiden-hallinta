@@ -5,7 +5,7 @@ Suite Teardown  Remove Pagination References
 Test Setup  Homepage
 
 *** Test Cases ***
-Fit The Reference List On A Desktop Viewport
+Fit The Reference Page On A Desktop Viewport
     Set Viewport Size  1440  900
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
     ${scroll_height}=  Evaluate JavaScript  ${None}
@@ -19,38 +19,39 @@ Fit The Reference List On A Desktop Viewport
     ...  Reference list exceeds the viewport (${scroll_height}px > ${viewport_height}px)
 
 Hide Pagination Controls When Results Fit On One Page
-    Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&types=book
-    Get Element Count  css=tbody tr  ==  9
+    Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&types=article
+    Get Element Count  css=tbody tr  ==  3
     Get Element Count  css=nav.pagination  ==  0
 
-Show No More Than Ten References On A Page
+Show No More Than Five References On A Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
-    Get Element Count  css=tbody tr  ==  10
-    Get Element Count  css=tbody tr:has(td:text-is("Kirja"))  ==  9
-    Get Element Count  css=tbody tr:has(td:text-is("Artikkeli"))  ==  1
+    Get Element Count  css=tbody tr  ==  5
     Get Element Count  css=.pagination a:text-is("Edellinen")  ==  0
     Click  text="Seuraava"
-    Get Element Count  css=tbody tr  ==  2
-    Get Element Count  css=tbody tr:has(td:text-is("Artikkeli"))  ==  2
+    Get Element Count  css=tbody tr  ==  5
     Get Element Count  css=.pagination a:text-is("Edellinen")  ==  1
     ${url}=  Get Url
     Should Contain  ${url}  q=${PAGINATION_TOKEN}
     Should Contain  ${url}  page=2
+    Click  text="Seuraava"
+    Get Element Count  css=tbody tr  ==  2
+    ${url}=  Get Url
+    Should Contain  ${url}  page=3
     Click  text="Edellinen"
-    Get Element Count  css=tbody tr  ==  10
+    Get Element Count  css=tbody tr  ==  5
 
 Jump Directly To A Selected Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
     Click  css=.pagination a:text-is("2")
-    Get Element Count  css=tbody tr  ==  2
+    Get Element Count  css=tbody tr  ==  5
     Get Text  css=.pagination [aria-current="page"]  ==  2
     Click  css=.pagination a:text-is("1")
-    Get Element Count  css=tbody tr  ==  10
+    Get Element Count  css=tbody tr  ==  5
 
 Clamp A Page Number Beyond The Last Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&page=999
     Get Element Count  css=tbody tr  ==  2
-    Get Text  css=.pagination [aria-current="page"]  ==  2
+    Get Text  css=.pagination [aria-current="page"]  ==  3
 
 *** Keywords ***
 Create Pagination References
