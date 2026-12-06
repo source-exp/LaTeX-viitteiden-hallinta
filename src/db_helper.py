@@ -461,11 +461,13 @@ def delete_conference_article(conference_article_id):
     db.session.execute(sql, {"id": conference_article_id})
     db.session.commit()
 
-def _search_references(
-    table, columns, author=None, title=None, year=None,
-    sort_by="id", sort_order="desc", query=None, tag=None,
+def _reference_conditions(
+    table, author=None, title=None, year=None, query=None, tag=None,
 ):
-    """Search a reference table with text, field and tag filters."""
+    """Build the shared WHERE conditions for reference searches and counts."""
+    if table not in TAG_ASSOCIATIONS_BY_TABLE:
+        raise ValueError(f"Unsupported reference table {table!r}.")
+
     conditions = []
     params = {}
 
@@ -513,18 +515,54 @@ def _search_references(
         )
         params["tag"] = f"%{tag.strip()}%"
 
+    return conditions, params
+
+
+def _search_references(
+    table, columns, author=None, title=None, year=None,
+    sort_by="id", sort_order="desc", query=None, tag=None,
+    limit=None, offset=0,
+):
+    """Search a reference table with text, field and tag filters."""
+    if offset < 0 or (limit is not None and limit < 0):
+        raise ValueError("Pagination values must not be negative.")
+
+    conditions, params = _reference_conditions(
+        table, author, title, year, query, tag
+    )
     sql = f"SELECT {columns} FROM {table}"
 
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
     sql += f" ORDER BY {_order_by(table, sort_by, sort_order)}"
+    if limit is not None:
+        sql += " LIMIT :limit"
+        params["limit"] = limit
+    if offset:
+        if limit is None:
+            sql += " LIMIT -1"
+        sql += " OFFSET :offset"
+        params["offset"] = offset
 
     return db.session.execute(text(sql), params).mappings().all()
 
 
+def count_references(
+    table, author=None, title=None, year=None, query=None, tag=None,
+):
+    """Count references matching the supplied search filters."""
+    conditions, params = _reference_conditions(
+        table, author, title, year, query, tag
+    )
+    sql = f"SELECT COUNT(*) FROM {table}"
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    return db.session.execute(text(sql), params).scalar_one()
+
+
 def search_books(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None, tag=None,
+    query=None, tag=None, limit=None, offset=0,
 ):
     """Search books by text, field, year and tag filters."""
     return _search_references(
@@ -537,12 +575,14 @@ def search_books(
         sort_order,
         query,
         tag,
+        limit,
+        offset,
     )
 
 
 def search_articles(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None, tag=None,
+    query=None, tag=None, limit=None, offset=0,
 ):
     """Search articles by text, field, year and tag filters."""
     return _search_references(
@@ -555,12 +595,14 @@ def search_articles(
         sort_order,
         query,
         tag,
+        limit,
+        offset,
     )
 
 
 def search_conference_articles(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None, tag=None,
+    query=None, tag=None, limit=None, offset=0,
 ):
     """Search conference articles by text, field, year and tag filters."""
     return _search_references(
@@ -573,6 +615,8 @@ def search_conference_articles(
         sort_order,
         query,
         tag,
+        limit,
+        offset,
     )
 
 if __name__ == "__main__":
