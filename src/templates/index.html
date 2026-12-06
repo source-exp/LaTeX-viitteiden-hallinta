@@ -7,6 +7,7 @@
             <form method="post"
                   action="{{ url_for('delete_reference_tag', reference_type=reference_type, reference_id=reference.id, tag_id=tag.id, **listing_state) }}">
                 <button type="submit"
+                        class="tag-remove-button"
                         aria-label="Poista tägi {{ tag.name }} lähteeltä {{ reference.cite_key }}">
                     ×
                 </button>
@@ -36,6 +37,10 @@
 <html>
     <head>
         <title>LaTeX viitteiden hallinta</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='buttons-feedback.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='listing-controls.css') }}">
         <style>
             .tags {
                 display: flex;
@@ -102,11 +107,20 @@
         <form action="/" method="get" role="search">
             <label for="search">Hae lähdeviitteitä</label>
             <input id="search" name="q" type="search"
+                   list="reference-suggestions"
                    value="{{ query if query else '' }}" placeholder="Hakusana">
+            <datalist id="reference-suggestions">
+                {% for suggestion in suggestions %}
+                <option value="{{ suggestion }}">
+                {% endfor %}
+            </datalist>
             <input type="hidden" name="author" value="{{ listing_state.author }}">
             <input type="hidden" name="title" value="{{ listing_state.title }}">
             <input type="hidden" name="year" value="{{ listing_state.year }}">
             <input type="hidden" name="tag" value="{{ listing_state.tag }}">
+            {% for reference_type in selected_types %}
+            <input type="hidden" name="types" value="{{ reference_type }}">
+            {% endfor %}
             <input type="hidden" name="sort_by" value="{{ sort_by }}">
             <input type="hidden" name="sort_order" value="{{ sort_order }}">
             <button type="submit">Hae</button>
@@ -131,6 +145,32 @@
             <label for="filter_tag">Tägi</label>
             <input id="filter_tag" name="tag" type="text"
                    value="{{ listing_state.tag }}">
+            <fieldset class="listing-filter-types">
+                <legend>Viitetyypit</legend>
+                <div class="filter-type-options">
+                    <label>
+                        <input id="filter_type_book" name="types" type="checkbox"
+                               value="book"
+                               {% if "book" in selected_types %}checked{% endif %}>
+                        Kirja
+                    </label>
+                    <label>
+                        <input id="filter_type_article" name="types" type="checkbox"
+                               value="article"
+                               {% if "article" in selected_types %}checked{% endif %}>
+                        Artikkeli
+                    </label>
+                    <label>
+                        <input id="filter_type_conference" name="types" type="checkbox"
+                               value="conference_article"
+                               {% if "conference_article" in selected_types %}checked{% endif %}>
+                        Konferenssiartikkeli
+                    </label>
+                </div>
+                <p class="filter-type-help">
+                    Jos et valitse tyyppiä, näytetään kaikki viitteet.
+                </p>
+            </fieldset>
             <button type="submit">Suodata</button>
         </form>
 
@@ -144,6 +184,9 @@
             <input type="hidden" name="title" value="{{ listing_state.title }}">
             <input type="hidden" name="year" value="{{ listing_state.year }}">
             <input type="hidden" name="tag" value="{{ listing_state.tag }}">
+            {% for reference_type in selected_types %}
+            <input type="hidden" name="types" value="{{ reference_type }}">
+            {% endfor %}
             <label for="sort_by">Lajittele</label>
             <select id="sort_by" name="sort_by">
                 <option value="id" {% if sort_by == "id" %}selected{% endif %}>Lisäysjärjestys</option>
