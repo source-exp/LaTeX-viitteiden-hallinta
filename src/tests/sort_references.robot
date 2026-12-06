@@ -77,7 +77,7 @@ Sorting Results Should Be
     Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}
     Get Element Count  css=tbody tr  ==  9
     FOR  ${row}  ${title}  IN ENUMERATE  @{titles}  start=1
-        Reference Title Should Be  ${row}  ${SORT_TOKEN} ${title}
+        Reference Title Should Be  ${row}  ${title}
     END
 
 Reference Title Should Be

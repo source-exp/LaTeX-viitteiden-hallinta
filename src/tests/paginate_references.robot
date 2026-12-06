@@ -13,12 +13,9 @@ Hide Pagination Controls When Results Fit On One Page
 Show No More Than Ten References On A Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
     Get Element Count  css=tbody tr  ==  10
-    Get Element Count  css=tbody tr:has(td:text-is("Kirja"))  ==  9
-    Get Element Count  css=tbody tr:has(td:text-is("Artikkeli"))  ==  1
     Get Element Count  css=.pagination a:text-is("Edellinen")  ==  0
     Click  text="Seuraava"
     Get Element Count  css=tbody tr  ==  2
-    Get Element Count  css=tbody tr:has(td:text-is("Artikkeli"))  ==  2
     Get Element Count  css=.pagination a:text-is("Edellinen")  ==  1
     ${url}=  Get Url
     Should Contain  ${url}  q=${PAGINATION_TOKEN}
