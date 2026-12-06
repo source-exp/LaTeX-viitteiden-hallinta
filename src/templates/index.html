@@ -265,7 +265,7 @@
                     <td data-label="Toiminnot">
                         <a href="{{ url_for('generate_bibtex_for', id=book.id, type='book') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
-                        <form action="/books/{{ book.id }}/delete?type=book" method="post"
+                        <form action="{{ url_for('delete_book', book_id=book.id, type='book', **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit">Poista</button>
                         </form>
@@ -284,7 +284,7 @@
                     <td data-label="Toiminnot">
                         <a href="{{ url_for('generate_bibtex_for', id=article.id, type='article') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
-                        <form action="/books/{{ article.id }}/delete?type=article" method="post"
+                        <form action="{{ url_for('delete_book', book_id=article.id, type='article', **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit">Poista</button>
                         </form>
@@ -303,7 +303,7 @@
                     <td data-label="Toiminnot">
                         <a href="{{ url_for('generate_bibtex_for', id=conference_article.id, type='conference_article') }}">BibTeX</a>
                         <a href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
-                        <form action="/books/{{ conference_article.id }}/delete?type=conference_article" method="post"
+                        <form action="{{ url_for('delete_book', book_id=conference_article.id, type='conference_article', **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit">Poista</button>
                         </form>
@@ -317,6 +317,39 @@
                 <p class="empty-list" role="status">Hakutuloksia ei löydy.</p>
         {% elif not filter_error %}
                 <p class="empty-list">Ei vielä lisättyjä lähteitä.</p>
+        {% endif %}
+        {% if pagination.total_pages > 1 %}
+                <nav class="pagination" aria-label="Viiteluettelon sivutus">
+                    {% if pagination.previous_url %}
+                    <a href="{{ pagination.previous_url }}">Edellinen</a>
+                    {% endif %}
+                    {% if pagination.pages[0].number > 1 %}
+                    <a href="{{ pagination.first_url }}">1</a>
+                    {% if pagination.pages[0].number > 2 %}
+                    <span aria-hidden="true">…</span>
+                    {% endif %}
+                    {% endif %}
+                    {% for page_link in pagination.pages %}
+                        {% if page_link.number == pagination.page %}
+                    <span aria-current="page">{{ page_link.number }}</span>
+                        {% else %}
+                    <a href="{{ page_link.url }}">{{ page_link.number }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if pagination.pages[-1].number < pagination.total_pages %}
+                    {% if pagination.pages[-1].number < pagination.total_pages - 1 %}
+                    <span aria-hidden="true">…</span>
+                    {% endif %}
+                    <a href="{{ pagination.last_url }}">{{ pagination.total_pages }}</a>
+                    {% endif %}
+                    {% if pagination.next_url %}
+                    <a href="{{ pagination.next_url }}">Seuraava</a>
+                    {% endif %}
+                </nav>
+                <p class="pagination-summary">
+                    Sivu {{ pagination.page }} / {{ pagination.total_pages }}
+                    ({{ pagination.total_references }} lähdettä)
+                </p>
         {% endif %}
                 </div>
                     </section>

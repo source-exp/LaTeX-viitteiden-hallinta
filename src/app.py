@@ -22,6 +22,7 @@ from db_helper import (
     search_books,
     search_articles,
     search_conference_articles,
+    count_references,
     add_tag_to_reference,
     remove_tag_from_reference,
     get_tags_for_references,
@@ -64,8 +65,11 @@ FIELD_LABELS = {
     "booktitle": "Kirja tai konferenssinimi",
 }
 
-LISTING_STATE_FIELDS = ("q", "author", "title", "year", "tag", "types")
+LISTING_STATE_FIELDS = (
+    "q", "author", "title", "year", "tag", "types", "page"
+)
 REFERENCE_TYPES = ("book", "article", "conference_article")
+REFERENCES_PER_PAGE = 10
 
 
 @app.context_processor
@@ -279,81 +283,67 @@ def index():
     if sort_order not in {"asc", "desc"}:
         sort_order = "desc"
 
-    articles = []
-    conference_articles = []
+    try:
+        page = max(1, int(flask.request.args.get("page", "1")))
+    except ValueError:
+        page = 1
 
-    if filter_error:
-        books = []
-        articles = []
-        conference_articles = []
-    elif query:
-        search_functions = (
-            (search_books, "books"),
-            (search_articles, "articles"),
-            (search_conference_articles, "conference_articles"),
-        )
-        found = {}
-        for search_function, reference_type in search_functions:
-            found[reference_type] = search_function(
-                query=query,
-                author=author,
-                title=title,
-                year=year,
-                tag=tag,
-                sort_by=sort_by,
-                sort_order=sort_order,
+    reference_queries = (
+        ("book", "books", search_books),
+        ("article", "articles", search_articles),
+        (
+            "conference_article",
+            "conference_articles",
+            search_conference_articles,
+        ),
+    )
+    filters = {
+        "query": query or None,
+        "author": author or None,
+        "title": title or None,
+        "year": year or None,
+        "tag": tag or None,
+    }
+    counts = {reference_type: 0 for reference_type in REFERENCE_TYPES}
+    if not filter_error:
+        for reference_type, table, _ in reference_queries:
+            if not selected_types or reference_type in selected_types:
+                counts[reference_type] = count_references(
+                    table, **filters
+                )
+
+    total_references = sum(counts.values())
+    total_pages = max(
+        1,
+        (total_references + REFERENCES_PER_PAGE - 1) // REFERENCES_PER_PAGE,
+    )
+    page = min(page, total_pages)
+    page_start = (page - 1) * REFERENCES_PER_PAGE
+    references = {reference_type: [] for reference_type in REFERENCE_TYPES}
+    category_start = 0
+    if not filter_error:
+        for reference_type, _, search_function in reference_queries:
+            category_count = counts[reference_type]
+            category_end = category_start + category_count
+            result_start = max(page_start, category_start)
+            result_end = min(
+                page_start + REFERENCES_PER_PAGE,
+                category_end,
             )
-        books = found["books"]
-        articles = found["articles"]
-        conference_articles = found["conference_articles"]
-    elif author or title or year or tag:
-        books = search_books(
-            author=author,
-            title=title,
-            year=year,
-            tag=tag,
-            sort_by=sort_by,
-            sort_order=sort_order,
-        )
-        articles = search_articles(
-            author=author,
-            title=title,
-            year=year,
-            tag=tag,
-            sort_by=sort_by,
-            sort_order=sort_order,
-        )
-        conference_articles = search_conference_articles(
-            author=author,
-            title=title,
-            year=year,
-            tag=tag,
-            sort_by=sort_by,
-            sort_order=sort_order,
-        )
-    else:
-        books = get_all(sort_by=sort_by, sort_order=sort_order)
-        articles = get_all_articles(
-            sort_by=sort_by,
-            sort_order=sort_order,
-        )
-        conference_articles = get_all_conference_articles(
-            sort_by=sort_by,
-            sort_order=sort_order,
-        )
-    if selected_types:
-        if "book" not in selected_types:
-            books = []
-        if "article" not in selected_types:
-            articles = []
-        if "conference_article" not in selected_types:
-            conference_articles = []
+            if result_start < result_end:
+                references[reference_type] = search_function(
+                    **filters,
+                    sort_by=sort_by,
+                    sort_order=sort_order,
+                    limit=result_end - result_start,
+                    offset=result_start - category_start,
+                )
+            category_start = category_end
 
-    references = {}
     for reference_type, source_list in (
-        ("book", books),
-        ("article", articles),
-        ("conference_article", conference_articles),
+        ("book", references["book"]),
+        ("article", references["article"]),
+        ("conference_article", references["conference_article"]),
     ):
         tags_by_reference = get_tags_for_references(reference_type)
         references[reference_type] = [
@@ -374,7 +364,44 @@ def index():
                     suggestion_values.append(value)
 
     listing_state = get_listing_state(flask.request.args)
-    listing_state.update(sort_by=sort_by, sort_order=sort_order)
+    listing_state.update(sort_by=sort_by, sort_order=sort_order, page=page)
+    page_numbers = range(
+        max(1, page - 2),
+        min(total_pages, page + 2) + 1,
+    )
+    pagination = {
+        "page": page,
+        "total_pages": total_pages,
+        "total_references": total_references,
+        "first_url": flask.url_for(
+            "index", **{**listing_state, "page": 1}
+        ),
+        "last_url": flask.url_for(
+            "index", **{**listing_state, "page": total_pages}
+        ),
+        "previous_url": (
+            flask.url_for(
+                "index", **{**listing_state, "page": page - 1}
+            )
+            if page > 1 else None
+        ),
+        "next_url": (
+            flask.url_for(
+                "index", **{**listing_state, "page": page + 1}
+            )
+            if page < total_pages else None
+        ),
+        "pages": [
+            {
+                "number": page_number,
+                "url": flask.url_for(
+                    "index",
+                    **{**listing_state, "page": page_number},
+                ),
+            }
+            for page_number in page_numbers
+        ],
+    }
 
     return flask.render_template(
         "index.html",
@@ -386,6 +413,7 @@ def index():
         selected_types=selected_types,
         suggestions=suggestion_values,
         filter_error=filter_error,
+        pagination=pagination,
     )
 
 @app.route("/books/new")
@@ -493,7 +521,7 @@ def delete_book(book_id):
         delete_conference_article(book_id)
     else:
         delete(book_id)
-    return flask.redirect("/")
+    return redirect_to_listing()
 
 
 @app.route(
