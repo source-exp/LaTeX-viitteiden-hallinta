@@ -75,13 +75,13 @@ class TestReferenceValidation(unittest.TestCase):
                 self.assertIsNotNone(error)
 
     def test_validates_filter_year_with_shared_year_rules(self):
-        self.assertIsNone(validate_filter_data("", "", "2020"))
+        self.assertIsNone(validate_filter_data("", "", "", "2020"))
         self.assertEqual(
-            validate_filter_data("", "", "0"),
+            validate_filter_data("", "", "", "0"),
             "Julkaisuvuoden pitää olla positiivinen kokonaisluku.",
         )
         self.assertIsNotNone(
-            validate_filter_data("", "", str(date.today().year + 1))
+            validate_filter_data("", "", "", str(date.today().year + 1))
         )
 
     def test_reports_overlong_fields_from_shared_validator(self):

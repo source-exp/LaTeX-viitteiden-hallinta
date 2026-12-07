@@ -49,6 +49,15 @@ Filter references by author
     Filtering Reference Should Be Visible  ${FILTER_TOKEN}-conference
     Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-other-author
 
+Filter references by citation key across all types
+    Click  id=filter-toggle
+    Fill Text  id=filter_cite_key  ${FILTER_TOKEN}-article
+    Click  text="Suodata tulokset"
+    Get Element Count  css=tbody tr  ==  1
+    Filtering Reference Should Be Visible  ${FILTER_TOKEN}-article
+    Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-book
+    Filtering Reference Should Not Be Visible  ${FILTER_TOKEN}-conference
+
 Filter references by title
     Click  id=filter-toggle
     Fill Text  id=filter_title  ${FILTER_TOKEN} Shared title

@@ -130,9 +130,9 @@ def validate_conference_article_data(form):
     )
 
 
-def validate_filter_data(author, title, year):
+def validate_filter_data(cite_key, author, title, year):
     """Return an error when a source filter is invalid."""
-    filters = {"author": author, "title": title}
+    filters = {"cite_key": cite_key, "author": author, "title": title}
     if year:
         filters["year"] = year
 
