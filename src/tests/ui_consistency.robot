@@ -52,7 +52,14 @@ Visible Controls Fit Without Overlap
     ...          const rect = element.getBoundingClientRect();
     ...          return rect.width > 0 && rect.height > 0;
     ...      });
-    ...      const overlaps = [];
+    ...          const bounds = (selector) => {
+    ...              const element = document.querySelector(selector);
+    ...              const rect = element?.getBoundingClientRect();
+    ...              return rect
+    ...                  ? [rect.left, rect.top, rect.width, rect.height]
+    ...                  : null;
+    ...          };
+    ...          const overlaps = [];
     ...      for (let first = 0; first < controls.length; first += 1) {
     ...          for (let second = first + 1; second < controls.length; second += 1) {
     ...              const a = controls[first];
@@ -76,6 +83,13 @@ Visible Controls Fit Without Overlap
     ...                      id: b.id,
     ...                      className: b.className,
     ...                      rect: [right.left, right.top, right.width, right.height],
+    ...                  },
+    ...                  containers: {
+    ...                      listingTools: bounds(".listing-tools"),
+    ...                      filterCard: bounds(".filter-card"),
+    ...                      filterForm: bounds(".filter-form"),
+    ...                      resultsToolbar: bounds(".results-toolbar"),
+    ...                      sortForm: bounds(".sort-form"),
     ...                  },
     ...              });
     ...          }
