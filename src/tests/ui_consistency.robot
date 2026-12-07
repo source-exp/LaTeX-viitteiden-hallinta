@@ -63,7 +63,21 @@ Visible Controls Fit Without Overlap
     ...              if (
     ...                  Math.min(left.right, right.right) - Math.max(left.left, right.left) > 1
     ...                  && Math.min(left.bottom, right.bottom) - Math.max(left.top, right.top) > 1
-    ...              ) overlaps.push([a.tagName, b.tagName]);
+    ...              ) overlaps.push({
+    ...                  viewport: window.innerWidth,
+    ...                  first: {
+    ...                      tag: a.tagName,
+    ...                      id: a.id,
+    ...                      className: a.className,
+    ...                      rect: [left.left, left.top, left.width, left.height],
+    ...                  },
+    ...                  second: {
+    ...                      tag: b.tagName,
+    ...                      id: b.id,
+    ...                      className: b.className,
+    ...                      rect: [right.left, right.top, right.width, right.height],
+    ...                  },
+    ...              });
     ...          }
     ...      }
     ...      return JSON.stringify({
