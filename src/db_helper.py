@@ -463,6 +463,7 @@ def delete_conference_article(conference_article_id):
 
 def _reference_conditions(
     table, author=None, title=None, year=None, query=None, tag=None,
+    cite_key=None,
 ):
     """Build the shared WHERE conditions for reference searches and counts."""
     if table not in TAG_ASSOCIATIONS_BY_TABLE:
@@ -486,6 +487,10 @@ def _reference_conditions(
             query_conditions.append("year = :query_year")
             params["query_year"] = query_year
         conditions.append(f"({' OR '.join(query_conditions)})")
+
+    if cite_key and cite_key.strip():
+        conditions.append("LOWER(cite_key) LIKE LOWER(:cite_key)")
+        params["cite_key"] = f"%{cite_key.strip()}%"
 
     if author and author.strip():
         conditions.append("LOWER(author) LIKE LOWER(:author)")
@@ -521,14 +526,14 @@ def _reference_conditions(
 def _search_references(
     table, columns, author=None, title=None, year=None,
     sort_by="id", sort_order="desc", query=None, tag=None,
-    limit=None, offset=0,
+    limit=None, offset=0, cite_key=None,
 ):
     """Search a reference table with text, field and tag filters."""
     if offset < 0 or (limit is not None and limit < 0):
         raise ValueError("Pagination values must not be negative.")
 
     conditions, params = _reference_conditions(
-        table, author, title, year, query, tag
+        table, author, title, year, query, tag, cite_key
     )
     sql = f"SELECT {columns} FROM {table}"
 
@@ -549,10 +554,11 @@ def _search_references(
 
 def count_references(
     table, author=None, title=None, year=None, query=None, tag=None,
+    cite_key=None,
 ):
     """Count references matching the supplied search filters."""
     conditions, params = _reference_conditions(
-        table, author, title, year, query, tag
+        table, author, title, year, query, tag, cite_key
     )
     sql = f"SELECT COUNT(*) FROM {table}"
     if conditions:
@@ -562,7 +568,7 @@ def count_references(
 
 def search_books(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None, tag=None, limit=None, offset=0,
+    query=None, tag=None, limit=None, offset=0, cite_key=None,
 ):
     """Search books by text, field, year and tag filters."""
     return _search_references(
@@ -577,12 +583,13 @@ def search_books(
         tag,
         limit,
         offset,
+        cite_key,
     )
 
 
 def search_articles(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None, tag=None, limit=None, offset=0,
+    query=None, tag=None, limit=None, offset=0, cite_key=None,
 ):
     """Search articles by text, field, year and tag filters."""
     return _search_references(
@@ -597,12 +604,13 @@ def search_articles(
         tag,
         limit,
         offset,
+        cite_key,
     )
 
 
 def search_conference_articles(
     author=None, title=None, year=None, sort_by="id", sort_order="desc",
-    query=None, tag=None, limit=None, offset=0,
+    query=None, tag=None, limit=None, offset=0, cite_key=None,
 ):
     """Search conference articles by text, field, year and tag filters."""
     return _search_references(
@@ -617,6 +625,7 @@ def search_conference_articles(
         tag,
         limit,
         offset,
+        cite_key,
     )
 
 if __name__ == "__main__":
