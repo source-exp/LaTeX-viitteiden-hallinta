@@ -3,7 +3,9 @@
     <ul class="tags">
         {% for tag in reference.tags %}
         <li>
-            <span>{{ tag.name }}</span>
+            <a href="{{ url_for('index', tag=tag.name, sort_by=listing_state.sort_by, sort_order=listing_state.sort_order) }}">
+                {{ tag.name }}
+            </a>
             <form method="post"
                   action="{{ url_for('delete_reference_tag', reference_type=reference_type, reference_id=reference.id, tag_id=tag.id, **listing_state) }}">
                 <button type="submit"

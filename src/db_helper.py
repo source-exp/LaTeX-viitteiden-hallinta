@@ -478,6 +478,15 @@ def _reference_conditions(
             "LOWER(author) LIKE LOWER(:query)",
             "LOWER(title) LIKE LOWER(:query)",
         ]
+        association_table, reference_column = TAG_ASSOCIATIONS_BY_TABLE[table]
+        query_conditions.append(
+            "EXISTS ("
+            f"SELECT 1 FROM {association_table} "
+            f"JOIN tags ON tags.id = {association_table}.tag_id "
+            f"WHERE {association_table}.{reference_column} = {table}.id "
+            "AND LOWER(tags.name) LIKE LOWER(:query)"
+            ")"
+        )
         params["query"] = f"%{query_value}%"
         try:
             query_year = int(query_value)
