@@ -739,6 +739,18 @@ button:not(.tag-remove-button):disabled {
     padding: 0;
 }
 
+.reference-table td .tags a {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    margin: 0;
+}
+
+.reference-table td .tags a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
 .tags form {
     display: inline;
 }
