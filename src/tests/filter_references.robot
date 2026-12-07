@@ -23,6 +23,22 @@ Clear filters and restore all reference types
     Get Element Count  css=#filter_type_book:checked  ==  0
     Get Element Count  css=tbody tr:has(td:text-is("${FILTER_TOKEN}-article"))  ==  1
 
+Clear every filter while keeping the search and sort
+    Go To
+    ...  http://localhost:5001/?q=${FILTER_TOKEN}&author=Author%20${FILTER_TOKEN}&title=${FILTER_TOKEN}%20Shared%20title&year=2024&tag=missing&types=book&sort_by=title&sort_order=asc
+    Click  text="Tyhjennä suodatus"
+    Get Property  id=filter_author  value  ==  ${EMPTY}
+    Get Property  id=filter_title  value  ==  ${EMPTY}
+    Get Property  id=filter_year  value  ==  ${EMPTY}
+    Get Property  id=filter_tag  value  ==  ${EMPTY}
+    Get Element Count  css=.listing-filter-types input:checked  ==  0
+    Get Element Count  css=tbody tr  ==  6
+    ${url}=  Get Url
+    Should Contain  ${url}  q=${FILTER_TOKEN}
+    Should Contain  ${url}  sort_by=title
+    Should Contain  ${url}  sort_order=asc
+    Should Not Contain  ${url}  author=
+
 Filter references by author
     Click  id=filter-toggle
     Fill Text  id=filter_author  Author ${FILTER_TOKEN}

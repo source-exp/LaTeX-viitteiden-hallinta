@@ -12,7 +12,7 @@
     --accent-soft: #eaf1ec;
     --danger: #a33b43;
     --danger-soft: #fff2f2;
-    --focus: rgb(82 116 90 / 30%);
+    --focus: #1f5e32;
     --shadow: 0 10px 28px rgb(24 43 31 / 6%);
     --radius: 0.9rem;
 }
@@ -143,7 +143,9 @@ button:not(.tag-remove-button):disabled {
     font: inherit;
     justify-content: center;
     line-height: 1;
-    padding: 0.1rem 0.25rem;
+    min-height: 1.5rem;
+    min-width: 1.5rem;
+    padding: 0.25rem;
 }
 
 .tag-remove-button:hover {
@@ -564,6 +566,22 @@ button:not(.tag-remove-button):disabled {
     text-underline-offset: 0.2em;
 }
 
+.skip-link {
+    background: var(--surface);
+    border: 2px solid var(--focus);
+    border-radius: 0.4rem;
+    font-weight: 600;
+    left: 1rem;
+    padding: 0.6rem 0.9rem;
+    position: absolute;
+    top: -5rem;
+    z-index: 1;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
 .section-heading {
     color: var(--text);
     font-size: 1.2rem;
@@ -815,6 +833,95 @@ button:not(.tag-remove-button):disabled {
     color: var(--muted);
     margin: 0;
     padding: 0.5rem 0;
+}
+
+@media (min-width: 1101px) and (min-height: 800px) {
+    .app-shell {
+        padding-bottom: 0.9rem;
+        padding-top: 0.9rem;
+    }
+
+    .app-header {
+        align-items: center;
+        margin-bottom: 0.9rem;
+    }
+
+    .app-intro {
+        margin-top: 0.4rem;
+    }
+
+    .filter-toggle-hint {
+        display: none;
+    }
+
+    .listing-tools {
+        margin-bottom: 0.8rem;
+    }
+
+    .tool-card,
+    .results-panel {
+        padding: 0.8rem 1rem;
+    }
+
+    .filter-card[open] .filter-toggle {
+        margin-bottom: 0.55rem;
+        padding-bottom: 0.55rem;
+    }
+
+    .results-toolbar {
+        margin-bottom: 0.1rem;
+    }
+
+    .reference-table th,
+    .reference-table td {
+        padding: 0.25rem 0.35rem;
+    }
+
+    .reference-table td a {
+        font-size: 0.78rem;
+        margin: 0 0.2rem 0.05rem 0;
+    }
+
+    .reference-table td form button {
+        font-size: 0.75rem;
+        min-height: 1.65rem;
+        padding: 0.2rem 0.4rem;
+    }
+
+    .tag-add {
+        flex-wrap: nowrap;
+        gap: 0.15rem;
+        margin-top: 0.15rem;
+    }
+
+    .tag-add input {
+        flex: 0 1 4.5rem;
+        font-size: 0.75rem;
+        min-height: 1.65rem;
+        min-width: 3rem;
+        padding: 0.1rem 0.25rem;
+        width: 4.5rem;
+    }
+
+    .tag-add button {
+        font-size: 0.72rem;
+        min-height: 1.65rem;
+        padding: 0.2rem 0.35rem;
+        white-space: nowrap;
+    }
+
+    .pagination {
+        margin-top: 0.5rem;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .pagination-summary {
+        margin-top: 0.25rem;
+    }
 }
 
 .visually-hidden {

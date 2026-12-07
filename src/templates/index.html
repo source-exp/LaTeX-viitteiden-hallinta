@@ -26,7 +26,10 @@
         </label>
         <input id="tag-{{ reference_type }}-{{ reference.id }}"
                name="name" type="text" required>
-        <button type="submit">Lisää tägi</button>
+        <button type="submit"
+                aria-label="Lisää tägi lähteelle {{ reference.cite_key }}">
+            Lisää tägi
+        </button>
     </form>
     {% else %}
     <p class="tag-limit">
@@ -44,7 +47,8 @@
     </head>
 
     <body class="app-page">
-        <main class="app-shell">
+        <a class="skip-link" href="#main-content">Siirry sisältöön</a>
+        <main class="app-shell" id="main-content" tabindex="-1">
             <header class="app-header">
                 <div>
                     <p class="app-eyebrow">LaTeX-viitteiden hallinta</p>
@@ -201,10 +205,9 @@
             </div>
 
             <section class="results-section" aria-labelledby="results-title">
-                <h2 class="section-heading" id="results-title">Viitteet</h2>
                 <div class="results-panel">
                     <div class="results-toolbar">
-                        <h2 class="sort-heading">Järjestä viitteet</h2>
+                        <h2 class="sort-heading" id="results-title">Viitteet</h2>
                         <form action="/" method="get" class="sort-form"
                               aria-label="Järjestä viitteet">
                             <input type="hidden" name="q"
@@ -250,16 +253,17 @@
         {% if reference_count %}
             <div class="table-wrap">
         <table class="reference-table">
+            <caption class="visually-hidden">Viiteluettelo</caption>
             <thead>
                 <tr>
-                    <th>Tyyppi</th>
-                    <th>Viiteavain</th>
-                    <th>Tekijä</th>
-                    <th>Nimi</th>
-                    <th>Vuosi</th>
-                    <th>Lisätiedot</th>
-                    <th>Tägit</th>
-                    <th></th>
+                    <th scope="col">Tyyppi</th>
+                    <th scope="col">Viiteavain</th>
+                    <th scope="col">Tekijä</th>
+                    <th scope="col">Nimi</th>
+                    <th scope="col">Vuosi</th>
+                    <th scope="col">Lisätiedot</th>
+                    <th scope="col">Tägit</th>
+                    <th scope="col">Toiminnot</th>
                 </tr>
             </thead>
             <tbody>
@@ -273,11 +277,14 @@
                     <td data-label="Lisätiedot">{{ book.publisher }}</td>
                     <td data-label="Tägit">{{ tag_controls('book', book) }}</td>
                     <td data-label="Toiminnot">
-                        <a href="{{ url_for('generate_bibtex_for', id=book.id, type='book') }}">BibTeX</a>
-                        <a href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
+                        <a aria-label="Lataa lähteen {{ book.cite_key }} BibTeX"
+                           href="{{ url_for('generate_bibtex_for', id=book.id, type='book') }}">BibTeX</a>
+                        <a aria-label="Muokkaa viitettä {{ book.cite_key }}"
+                           href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
                         <form action="{{ url_for('delete_book', book_id=book.id, type='book', **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
-                            <button type="submit">Poista</button>
+                            <button type="submit"
+                                    aria-label="Poista lähde {{ book.cite_key }}">Poista</button>
                         </form>
                     </td>
                 </tr>
@@ -292,11 +299,14 @@
                     <td data-label="Lisätiedot">{{ article.journal }}{% if article.volume %}, {{ article.volume }}{% endif %}{% if article.number %}({{ article.number }}){% endif %}{% if article.pages %}, {{ article.pages }}{% endif %}</td>
                     <td data-label="Tägit">{{ tag_controls('article', article) }}</td>
                     <td data-label="Toiminnot">
-                        <a href="{{ url_for('generate_bibtex_for', id=article.id, type='article') }}">BibTeX</a>
-                        <a href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
+                        <a aria-label="Lataa lähteen {{ article.cite_key }} BibTeX"
+                           href="{{ url_for('generate_bibtex_for', id=article.id, type='article') }}">BibTeX</a>
+                        <a aria-label="Muokkaa viitettä {{ article.cite_key }}"
+                           href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
                         <form action="{{ url_for('delete_book', book_id=article.id, type='article', **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
-                            <button type="submit">Poista</button>
+                            <button type="submit"
+                                    aria-label="Poista lähde {{ article.cite_key }}">Poista</button>
                         </form>
                     </td>
                 </tr>
@@ -311,11 +321,14 @@
                     <td data-label="Lisätiedot">{{ conference_article.booktitle }}</td>
                     <td data-label="Tägit">{{ tag_controls('conference_article', conference_article) }}</td>
                     <td data-label="Toiminnot">
-                        <a href="{{ url_for('generate_bibtex_for', id=conference_article.id, type='conference_article') }}">BibTeX</a>
-                        <a href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
+                        <a aria-label="Lataa lähteen {{ conference_article.cite_key }} BibTeX"
+                           href="{{ url_for('generate_bibtex_for', id=conference_article.id, type='conference_article') }}">BibTeX</a>
+                        <a aria-label="Muokkaa viitettä {{ conference_article.cite_key }}"
+                           href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
                         <form action="{{ url_for('delete_book', book_id=conference_article.id, type='conference_article', **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
-                            <button type="submit">Poista</button>
+                            <button type="submit"
+                                    aria-label="Poista lähde {{ conference_article.cite_key }}">Poista</button>
                         </form>
                     </td>
                 </tr>
