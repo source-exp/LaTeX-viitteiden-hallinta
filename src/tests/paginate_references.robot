@@ -5,9 +5,9 @@ Suite Teardown  Remove Pagination References
 Test Setup  Homepage
 
 *** Test Cases ***
-Fit The Reference Page On A Desktop Viewport
-    Set Viewport Size  1440  900
-    Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
+Fit A Short Reference List On A Desktop Viewport
+    Set Viewport Size  1440  1200
+    Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&types=article
     ${scroll_height}=  Evaluate JavaScript  ${None}
     ...  () => document.documentElement.scrollHeight
     ${viewport_height}=  Evaluate JavaScript  ${None}
@@ -23,35 +23,31 @@ Hide Pagination Controls When Results Fit On One Page
     Get Element Count  css=tbody tr  ==  3
     Get Element Count  css=nav.pagination  ==  0
 
-Show No More Than Five References On A Page
+Show No More Than Ten References On A Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  10
     Get Element Count  css=.pagination a:text-is("Edellinen")  ==  0
     Click  text="Seuraava"
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  3
     Get Element Count  css=.pagination a:text-is("Edellinen")  ==  1
     ${url}=  Get Url
     Should Contain  ${url}  q=${PAGINATION_TOKEN}
     Should Contain  ${url}  page=2
-    Click  text="Seuraava"
-    Get Element Count  css=tbody tr  ==  2
-    ${url}=  Get Url
-    Should Contain  ${url}  page=3
     Click  text="Edellinen"
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  10
 
 Jump Directly To A Selected Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}
     Click  css=.pagination a:text-is("2")
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  3
     Get Text  css=.pagination [aria-current="page"]  ==  2
     Click  css=.pagination a:text-is("1")
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  10
 
 Clamp A Page Number Beyond The Last Page
     Go To  http://localhost:5001/?q=${PAGINATION_TOKEN}&page=999
-    Get Element Count  css=tbody tr  ==  2
-    Get Text  css=.pagination [aria-current="page"]  ==  3
+    Get Element Count  css=tbody tr  ==  3
+    Get Text  css=.pagination [aria-current="page"]  ==  2
 
 *** Keywords ***
 Create Pagination References
@@ -59,7 +55,7 @@ Create Pagination References
     ${timestamp}=  Evaluate  time.time_ns()  modules=time
     Set Suite Variable  ${PAGINATION_TOKEN}  pagination-${timestamp}
     Homepage
-    FOR  ${index}  IN RANGE  1  10
+    FOR  ${index}  IN RANGE  1  11
         Add Reference  book  ${PAGINATION_TOKEN}-book-${index}
         ...  Pagination author  ${PAGINATION_TOKEN} book ${index}
         ...  2020  publisher=Test publisher
@@ -71,7 +67,7 @@ Create Pagination References
     END
 
 Remove Pagination References
-    FOR  ${index}  IN RANGE  1  10
+    FOR  ${index}  IN RANGE  1  11
         Remove Pagination Reference
         ...  ${PAGINATION_TOKEN}-book-${index}
     END

@@ -79,18 +79,17 @@ Remove Sorting Reference
 Sorting Results Should Be
     [Arguments]  ${sort_by}  ${sort_order}  @{titles}
     Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  9
+    Get Element Count  css=nav.pagination  ==  0
     Reference Title Should Be  1  ${titles}[0]
     Reference Title Should Be  2  ${titles}[1]
     Reference Title Should Be  3  ${titles}[2]
     Reference Title Should Be  4  ${titles}[3]
     Reference Title Should Be  5  ${titles}[4]
-    Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}&page=2
-    Get Element Count  css=tbody tr  ==  4
-    Reference Title Should Be  1  ${titles}[5]
-    Reference Title Should Be  2  ${titles}[6]
-    Reference Title Should Be  3  ${titles}[7]
-    Reference Title Should Be  4  ${titles}[8]
+    Reference Title Should Be  6  ${titles}[5]
+    Reference Title Should Be  7  ${titles}[6]
+    Reference Title Should Be  8  ${titles}[7]
+    Reference Title Should Be  9  ${titles}[8]
 
 Reference Title Should Be
     [Arguments]  ${row}  ${title}

@@ -49,7 +49,7 @@ LISTING_STATE_FIELDS = (
     "q", "cite_key", "author", "title", "year", "tag", "types", "page"
 )
 REFERENCE_TYPES = ("book", "article", "conference_article")
-REFERENCES_PER_PAGE = 5
+REFERENCES_PER_PAGE = 10
 
 
 @app.context_processor
