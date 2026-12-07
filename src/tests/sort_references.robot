@@ -6,16 +6,26 @@ Test Setup  Homepage
 
 *** Test Cases ***
 Sort references by publication year
-    Sorting Results Should Be  year  asc  Zulu  Mike  Alpha
-    Sorting Results Should Be  year  desc  Alpha  Mike  Zulu
+    Sorting Results Should Be  year  asc
+    ...  Zulu  Zulu  Zulu  Mike  Mike  Mike  Alpha  Alpha  Alpha
+    Sorting Results Should Be  year  desc
+    ...  Alpha  Alpha  Alpha  Mike  Mike  Mike  Zulu  Zulu  Zulu
 
 Sort references by name
-    Sorting Results Should Be  title  asc  Alpha  Mike  Zulu
-    Sorting Results Should Be  title  desc  Zulu  Mike  Alpha
+    Sorting Results Should Be  title  asc
+    ...  Alpha  Alpha  Alpha  Mike  Mike  Mike  Zulu  Zulu  Zulu
+    Sorting Results Should Be  title  desc
+    ...  Zulu  Zulu  Zulu  Mike  Mike  Mike  Alpha  Alpha  Alpha
 
 Sort references by insertion order
-    Sorting Results Should Be  id  asc  Zulu  Alpha  Mike
-    Sorting Results Should Be  id  desc  Mike  Alpha  Zulu
+    Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=id&sort_order=asc
+    Reference Type Results Should Be  Kirja  Zulu  Alpha  Mike
+    Reference Type Results Should Be  Artikkeli  Zulu  Alpha  Mike
+    Reference Type Results Should Be  Konferenssiartikkeli  Zulu  Alpha  Mike
+    Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=id&sort_order=desc
+    Reference Type Results Should Be  Kirja  Mike  Alpha  Zulu
+    Reference Type Results Should Be  Artikkeli  Mike  Alpha  Zulu
+    Reference Type Results Should Be  Konferenssiartikkeli  Mike  Alpha  Zulu
 
 *** Keywords ***
 Create Sorting References
@@ -67,21 +77,32 @@ Remove Sorting Reference
     END
 
 Sorting Results Should Be
-    [Arguments]  ${sort_by}  ${sort_order}  ${first}  ${second}  ${third}
+    [Arguments]  ${sort_by}  ${sort_order}  @{titles}
     Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}
     Get Element Count  css=tbody tr  ==  5
-    Reference Title Should Be  1  ${first}
-    Reference Title Should Be  2  ${second}
-    Reference Title Should Be  3  ${third}
-    Reference Title Should Be  4  ${first}
-    Reference Title Should Be  5  ${second}
+    Reference Title Should Be  1  ${titles}[0]
+    Reference Title Should Be  2  ${titles}[1]
+    Reference Title Should Be  3  ${titles}[2]
+    Reference Title Should Be  4  ${titles}[3]
+    Reference Title Should Be  5  ${titles}[4]
     Go To  http://localhost:5001/?q=${SORT_TOKEN}&sort_by=${sort_by}&sort_order=${sort_order}&page=2
     Get Element Count  css=tbody tr  ==  4
-    Reference Title Should Be  1  ${third}
-    Reference Title Should Be  2  ${first}
-    Reference Title Should Be  3  ${second}
-    Reference Title Should Be  4  ${third}
+    Reference Title Should Be  1  ${titles}[5]
+    Reference Title Should Be  2  ${titles}[6]
+    Reference Title Should Be  3  ${titles}[7]
+    Reference Title Should Be  4  ${titles}[8]
 
 Reference Title Should Be
     [Arguments]  ${row}  ${title}
     Get Text  css=tbody tr:nth-child(${row}) > td:nth-child(4)  ==  ${SORT_TOKEN} ${title}
+
+Reference Type Results Should Be
+    [Arguments]  ${type_label}  ${first}  ${second}  ${third}
+    ${titles}=  Evaluate JavaScript  ${None}
+    ...  (type) => Array.from(document.querySelectorAll("tbody tr"))
+    ...      .filter((row) => row.cells[0].textContent.trim() === type)
+    ...      .map((row) => row.cells[3].textContent.trim())
+    ...  arg=${type_label}
+    Should Be Equal  ${titles}[0]  ${SORT_TOKEN} ${first}
+    Should Be Equal  ${titles}[1]  ${SORT_TOKEN} ${second}
+    Should Be Equal  ${titles}[2]  ${SORT_TOKEN} ${third}

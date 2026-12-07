@@ -267,68 +267,24 @@
                 </tr>
             </thead>
             <tbody>
-                {% for book in references.book %}
+                {% for reference in ordered_references %}
                 <tr>
-                    <td data-label="Tyyppi">Kirja</td>
-                    <td data-label="Viiteavain">{{ book.cite_key }}</td>
-                    <td data-label="Tekijä">{{ book.author }}</td>
-                    <td data-label="Nimi">{{ book.title }}</td>
-                    <td data-label="Vuosi">{{ book.year }}</td>
-                    <td data-label="Lisätiedot">{{ book.publisher }}</td>
-                    <td data-label="Tägit">{{ tag_controls('book', book) }}</td>
+                    <td data-label="Tyyppi">{{ reference.type_label }}</td>
+                    <td data-label="Viiteavain">{{ reference.cite_key }}</td>
+                    <td data-label="Tekijä">{{ reference.author }}</td>
+                    <td data-label="Nimi">{{ reference.title }}</td>
+                    <td data-label="Vuosi">{{ reference.year }}</td>
+                    <td data-label="Lisätiedot">{% if reference.reference_type == "book" %}{{ reference.publisher }}{% elif reference.reference_type == "article" %}{{ reference.journal }}{% if reference.volume %}, {{ reference.volume }}{% endif %}{% if reference.number %}({{ reference.number }}){% endif %}{% if reference.pages %}, {{ reference.pages }}{% endif %}{% else %}{{ reference.booktitle }}{% endif %}</td>
+                    <td data-label="Tägit">{{ tag_controls(reference.reference_type, reference) }}</td>
                     <td data-label="Toiminnot">
-                        <a aria-label="Lataa lähteen {{ book.cite_key }} BibTeX"
-                           href="{{ url_for('generate_bibtex_for', id=book.id, type='book') }}">BibTeX</a>
-                        <a aria-label="Muokkaa viitettä {{ book.cite_key }}"
-                           href="{{ url_for('edit_book', book_id=book.id, type='book', **listing_state) }}">Muokkaa</a>
-                        <form action="{{ url_for('delete_book', book_id=book.id, type='book', **listing_state) }}" method="post"
+                        <a aria-label="Lataa lähteen {{ reference.cite_key }} BibTeX"
+                           href="{{ url_for('generate_bibtex_for', id=reference.id, type=reference.reference_type) }}">BibTeX</a>
+                        <a aria-label="Muokkaa viitettä {{ reference.cite_key }}"
+                           href="{{ url_for('edit_book', book_id=reference.id, type=reference.reference_type, **listing_state) }}">Muokkaa</a>
+                        <form action="{{ url_for('delete_book', book_id=reference.id, type=reference.reference_type, **listing_state) }}" method="post"
                             onsubmit="return confirm('Poistetaanko lähde?');">
                             <button type="submit"
-                                    aria-label="Poista lähde {{ book.cite_key }}">Poista</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-                {% for article in references.article %}
-                <tr>
-                    <td data-label="Tyyppi">Artikkeli</td>
-                    <td data-label="Viiteavain">{{ article.cite_key }}</td>
-                    <td data-label="Tekijä">{{ article.author }}</td>
-                    <td data-label="Nimi">{{ article.title }}</td>
-                    <td data-label="Vuosi">{{ article.year }}</td>
-                    <td data-label="Lisätiedot">{{ article.journal }}{% if article.volume %}, {{ article.volume }}{% endif %}{% if article.number %}({{ article.number }}){% endif %}{% if article.pages %}, {{ article.pages }}{% endif %}</td>
-                    <td data-label="Tägit">{{ tag_controls('article', article) }}</td>
-                    <td data-label="Toiminnot">
-                        <a aria-label="Lataa lähteen {{ article.cite_key }} BibTeX"
-                           href="{{ url_for('generate_bibtex_for', id=article.id, type='article') }}">BibTeX</a>
-                        <a aria-label="Muokkaa viitettä {{ article.cite_key }}"
-                           href="{{ url_for('edit_book', book_id=article.id, type='article', **listing_state) }}">Muokkaa</a>
-                        <form action="{{ url_for('delete_book', book_id=article.id, type='article', **listing_state) }}" method="post"
-                            onsubmit="return confirm('Poistetaanko lähde?');">
-                            <button type="submit"
-                                    aria-label="Poista lähde {{ article.cite_key }}">Poista</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-                {% for conference_article in references.conference_article %}
-                <tr>
-                    <td data-label="Tyyppi">Konferenssiartikkeli</td>
-                    <td data-label="Viiteavain">{{ conference_article.cite_key }}</td>
-                    <td data-label="Tekijä">{{ conference_article.author }}</td>
-                    <td data-label="Nimi">{{ conference_article.title }}</td>
-                    <td data-label="Vuosi">{{ conference_article.year }}</td>
-                    <td data-label="Lisätiedot">{{ conference_article.booktitle }}</td>
-                    <td data-label="Tägit">{{ tag_controls('conference_article', conference_article) }}</td>
-                    <td data-label="Toiminnot">
-                        <a aria-label="Lataa lähteen {{ conference_article.cite_key }} BibTeX"
-                           href="{{ url_for('generate_bibtex_for', id=conference_article.id, type='conference_article') }}">BibTeX</a>
-                        <a aria-label="Muokkaa viitettä {{ conference_article.cite_key }}"
-                           href="{{ url_for('edit_book', book_id=conference_article.id, type='conference_article', **listing_state) }}">Muokkaa</a>
-                        <form action="{{ url_for('delete_book', book_id=conference_article.id, type='conference_article', **listing_state) }}" method="post"
-                            onsubmit="return confirm('Poistetaanko lähde?');">
-                            <button type="submit"
-                                    aria-label="Poista lähde {{ conference_article.cite_key }}">Poista</button>
+                                    aria-label="Poista lähde {{ reference.cite_key }}">Poista</button>
                         </form>
                     </td>
                 </tr>
