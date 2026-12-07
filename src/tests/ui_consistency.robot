@@ -91,7 +91,23 @@ Visible Controls Fit Without Overlap
     ...                      resultsToolbar: bounds(".results-toolbar"),
     ...                      sortForm: bounds(".sort-form"),
     ...                  },
-    ...              });
+    ...                      filterState: (() => {
+    ...                          const card = document.querySelector(".filter-card");
+    ...                          const content = document.querySelector(
+    ...                              ".filter-dropdown-content",
+    ...                          );
+    ...                          return {
+    ...                              open: card.open,
+    ...                              cardDisplay: getComputedStyle(card).display,
+    ...                              cardPosition: getComputedStyle(card).position,
+    ...                              cardHeight: card.clientHeight,
+    ...                              cardScrollHeight: card.scrollHeight,
+    ...                              contentDisplay: getComputedStyle(content).display,
+    ...                              contentPosition: getComputedStyle(content).position,
+    ...                              contentHeight: content.clientHeight,
+    ...                          };
+    ...                      })(),
+    ...                  });
     ...          }
     ...      }
     ...      return JSON.stringify({
