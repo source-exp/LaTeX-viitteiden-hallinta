@@ -12,7 +12,7 @@
     --accent-soft: #eaf1ec;
     --danger: #a33b43;
     --danger-soft: #fff2f2;
-    --focus: rgb(82 116 90 / 30%);
+    --focus: #1f5e32;
     --shadow: 0 10px 28px rgb(24 43 31 / 6%);
     --radius: 0.9rem;
 }
@@ -143,7 +143,9 @@ button:not(.tag-remove-button):disabled {
     font: inherit;
     justify-content: center;
     line-height: 1;
-    padding: 0.1rem 0.25rem;
+    min-height: 1.5rem;
+    min-width: 1.5rem;
+    padding: 0.25rem;
 }
 
 .tag-remove-button:hover {
@@ -562,6 +564,22 @@ button:not(.tag-remove-button):disabled {
 .back-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+}
+
+.skip-link {
+    background: var(--surface);
+    border: 2px solid var(--focus);
+    border-radius: 0.4rem;
+    font-weight: 600;
+    left: 1rem;
+    padding: 0.6rem 0.9rem;
+    position: absolute;
+    top: -5rem;
+    z-index: 1;
+}
+
+.skip-link:focus {
+    top: 1rem;
 }
 
 .section-heading {
