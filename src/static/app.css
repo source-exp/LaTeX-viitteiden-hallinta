@@ -293,6 +293,10 @@ button:not(.tag-remove-button):disabled {
     content: "";
 }
 
+.filter-card:not([open]) .filter-dropdown-content {
+    display: none;
+}
+
 .filter-toggle:focus-visible {
     border-radius: 0.4rem;
     outline: 3px solid var(--focus);

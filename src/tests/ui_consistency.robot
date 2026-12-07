@@ -27,6 +27,9 @@ Interactive Controls Do Not Overlap At Common Viewport Widths
         Set Viewport Size  ${width}  844
         Visible Controls Fit Without Overlap
 
+        Click  id=filter-toggle
+        Visible Controls Fit Without Overlap
+
         Click  text="Lisää viite"
         Visible Controls Fit Without Overlap
     END
