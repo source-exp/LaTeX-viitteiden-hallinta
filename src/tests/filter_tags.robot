@@ -5,7 +5,7 @@ Suite Teardown  Close Browser
 Test Setup  Homepage
 
 *** Test Cases ***
-Filter references by part of a tag and combine with other filters
+Search and filter references by tags
     Add Reference  book  filter-tag-book  Filter Author  Book with research tag
     ...  2024  publisher=Publisher  tags=quantum-research
     Add Reference  article  filter-tag-article  Filter Author  Article with research tag
@@ -31,6 +31,16 @@ Filter references by part of a tag and combine with other filters
     Get Element Count  css=tbody tr  ==  1
     Get Text  css=tbody  contains  filter-tag-book
     Get Property  id=filter_tag  value  ==  research
+
+    Go To  http://localhost:5001
+    Fill Text  id=search  quantum-research
+    Click  css=form[role="search"] button
+    Get Element Count  css=tbody tr  ==  3
+    ${tag_link}=  Set Variable
+    ...  css=tbody tr:has(td:text-is("filter-tag-book")) .tags a
+    Click  ${tag_link}
+    Get Property  id=filter_tag  value  ==  quantum-research
+    Get Element Count  css=tbody tr  ==  3
 
     Go To  http://localhost:5001
     Remove Reference  filter-tag-book
