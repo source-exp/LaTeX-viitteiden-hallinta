@@ -13,7 +13,7 @@ Main And Form Views Use The Shared Design System
 
 Keyboard Navigation Shows A Visible Focus Indicator
     Homepage
-    Press Keys  None  TAB
+    Press Keys  css=body  TAB
     ${focused_element}=  Evaluate JavaScript  ${None}
     ...  () => document.activeElement.tagName
     ${outline_style}=  Evaluate JavaScript  ${None}
