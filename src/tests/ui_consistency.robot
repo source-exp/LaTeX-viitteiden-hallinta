@@ -23,8 +23,8 @@ Keyboard Navigation Shows A Visible Focus Indicator
 
 Interactive Controls Do Not Overlap At Common Viewport Widths
     FOR  ${width}  IN  390  520  760  1280
-        Set Viewport Size  ${width}  844
         Homepage
+        Set Viewport Size  ${width}  844
         Visible Controls Fit Without Overlap
 
         Click  text="Lisää viite"
