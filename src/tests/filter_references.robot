@@ -32,19 +32,13 @@ Clear every filter while keeping the search and sort
     Get Property  id=filter_year  value  ==  ${EMPTY}
     Get Property  id=filter_tag  value  ==  ${EMPTY}
     Get Element Count  css=.listing-filter-types input:checked  ==  0
-    Get Element Count  css=tbody tr  ==  5
+    Get Element Count  css=tbody tr  ==  6
+    Get Element Count  css=nav.pagination  ==  0
     ${url}=  Get Url
     Should Contain  ${url}  q=${FILTER_TOKEN}
     Should Contain  ${url}  sort_by=title
     Should Contain  ${url}  sort_order=asc
     Should Not Contain  ${url}  author=
-    Click  text="Seuraava"
-    Get Element Count  css=tbody tr  ==  1
-    ${url}=  Get Url
-    Should Contain  ${url}  q=${FILTER_TOKEN}
-    Should Contain  ${url}  sort_by=title
-    Should Contain  ${url}  sort_order=asc
-    Should Contain  ${url}  page=2
 
 Filter references by author
     Click  id=filter-toggle
