@@ -20,8 +20,11 @@ User story on valmis, kun kaikki seuraavat ehdot täyttyvät:
 
 - [CI / GitHub Actions](https://github.com/source-exp/LaTeX-viitteiden-hallinta/actions)
 - [Testikattavuusraportti](https://github.com/source-exp/LaTeX-viitteiden-hallinta/actions/workflows/main.yml):
-  `src/bibtex.py`-moduulin kattavuus näkyy yksikkötestien ajon yhteenvedossa.
-  HTML-raportin voi ladata `bibtex-coverage`-artifactista.
+  yksikkötestien mitattu kokonaiskattavuus on 87 %.
+  Moduulikohtaiset luvut ovat `src/bibtex.py` 97 %,
+  `src/metadata_lookup.py` 84 % ja `src/validation.py` 90 %.
+  Tarkka raportti näkyy Actions-ajon yhteenvedossa. HTML-raportin voi ladata
+  `unit-test-coverage`-artifactista.
 - [OKD-sovellus](https://route-ohjelmistotuotanto-lahiopetus-2026-7.ext.okd-cs-test-0.k8s.cs.helsinki.fi)
 
 OKD-deploymentin käyttöönotto on kuvattu tiedostossa
