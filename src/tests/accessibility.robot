@@ -7,8 +7,10 @@ Test Teardown  Remove Accessibility Test Reference
 
 *** Test Cases ***
 Main content can be reached with a skip link
-    Get Attribute  css=a.skip-link  href  ==  #main-content
-    Get Attribute  id=main-content  tabindex  ==  -1
+    ${skip_target}=  Get Attribute  css=a.skip-link  href
+    Should Be Equal As Strings  ${skip_target}  \#main-content
+    ${tabindex}=  Get Attribute  id=main-content  tabindex
+    Should Be Equal As Strings  ${tabindex}  -1
 
 Reference table and row actions have accessible names
     Add Reference  book  issue131-a11y  Eeva Esimerkki  Testiviite  2020
