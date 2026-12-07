@@ -31,6 +31,24 @@ DOI Lookup Fills Article Form Fields
     Get Property  id=year  value  ==  2024
     Get Property  id=journal  value  ==  Test journal
 
+ACM Link Lookup Fills Article Form Fields
+    Homepage
+    Click  text="Lisää viite"
+    Select Options By  id=reference_type  value  article
+    Select Options By  id=identifier_type  value  url
+    Fill Text  id=identifier  https://dl.acm.org/doi/10.1145/example
+    ${body}=  Set Variable
+    ...  {"title":"Test article","author":"Test author","year":"2024","journal":"Test journal"}
+    Mock Lookup Response  200  ${body}
+
+    Click  id=lookup-button
+    Wait Until Keyword Succeeds  5s  100ms
+    ...  Get Text  id=lookup-status  ==  Viitteen tiedot haettiin.
+    Get Property  id=title  value  ==  Test article
+    Get Property  id=author  value  ==  Test author
+    Get Property  id=year  value  ==  2024
+    Get Property  id=journal  value  ==  Test journal
+
 ISBN Lookup Fills Book Form Fields
     Homepage
     Click  text="Lisää viite"

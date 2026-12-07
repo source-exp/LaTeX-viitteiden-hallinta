@@ -26,23 +26,28 @@
             <p class="form-feedback" role="alert">{{ error }}</p>
         {% endif %}
 
-        <section class="lookup-panel" aria-label="Hae viitetiedot tunnisteella">
+        <section class="lookup-panel" aria-label="Hae viitetiedot tunnisteella tai linkillä">
             <div class="panel-heading">
-                <h2>Hae tiedot tunnisteella</h2>
-                <p>Voit täydentää lomaketta ISBN- tai DOI-tunnisteella.</p>
+                <h2>Hae viitetiedot</h2>
+                <p>
+                    Voit hakea tietoja ISBN- tai DOI-tunnisteella tai ACM:n
+                    tai Google Scholarin sivun linkillä.
+                </p>
             </div>
             <div class="lookup-grid">
                 <div class="form-field">
-                    <label for="identifier_type">Tunnisteen tyyppi</label>
+                    <label for="identifier_type">Hakutapa</label>
                     <select id="identifier_type" name="identifier_type">
                         <option value="isbn">ISBN</option>
                         <option value="doi">DOI</option>
+                        <option value="url">Verkkosivun linkki</option>
                     </select>
                 </div>
 
                 <div class="form-field">
-                    <label for="identifier">ISBN- tai DOI-tunniste</label>
-                    <input id="identifier" name="identifier" type="text">
+                    <label for="identifier">ISBN, DOI tai verkkosivun linkki</label>
+                    <input id="identifier" name="identifier" type="text"
+                           placeholder="https://dl.acm.org/doi/...">
                 </div>
 
                 <button id="lookup-button" type="button">Hae viitetiedot</button>
