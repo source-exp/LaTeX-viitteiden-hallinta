@@ -55,16 +55,18 @@ def validate_publication_year(value):
     return year, None
 
 
-def _validate_reference(form, fields, required_fields):
+def _validate_reference(form, fields, required_fields = None):
     reference = {field: form.get(field, "").strip() for field in fields}
 
     error = validate_field_lengths(reference)
     if error:
         return None, error
 
+    if required_fields is None:
+        required_fields = fields # Assume every field is required
+
     missing = [
-        label for field, label in required_fields.items()
-        if not reference[field]
+        FIELD_LABELS[field] for field in required_fields if not reference[field]
     ]
     if missing:
         return None, f"Täytä pakolliset kentät: {', '.join(missing)}."
@@ -81,13 +83,6 @@ def validate_book_data(form):
     return _validate_reference(
         form,
         ("cite_key", "author", "title", "year", "publisher"),
-        {
-            "cite_key": "Viiteavain",
-            "author": "Tekijä",
-            "title": "Nimi",
-            "year": "Julkaisuvuosi",
-            "publisher": "Kustantaja",
-        },
     )
 
 
@@ -105,13 +100,7 @@ def validate_article_data(form):
             "number",
             "pages",
         ),
-        {
-            "cite_key": "Viiteavain",
-            "author": "Tekijä",
-            "title": "Nimi",
-            "year": "Julkaisuvuosi",
-            "journal": "Julkaisu",
-        },
+        ("cite_key", "author", "title", "year", "journal"),
     )
 
 
@@ -120,13 +109,6 @@ def validate_conference_article_data(form):
     return _validate_reference(
         form,
         ("cite_key", "author", "title", "year", "booktitle"),
-        {
-            "cite_key": "Viiteavain",
-            "author": "Tekijä",
-            "title": "Nimi",
-            "year": "Julkaisuvuosi",
-            "booktitle": "Kirja tai konferenssinimi",
-        },
     )
 
 
