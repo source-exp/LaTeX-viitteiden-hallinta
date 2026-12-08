@@ -55,12 +55,15 @@ def validate_publication_year(value):
     return year, None
 
 
-def _validate_reference(form, fields, required_fields):
+def _validate_reference(form, fields, required_fields = None):
     reference = {field: form.get(field, "").strip() for field in fields}
 
     error = validate_field_lengths(reference)
     if error:
         return None, error
+
+    if required_fields is None:
+        required_fields = fields # Assume every field is required
 
     missing = [
         FIELD_LABELS[field] for field in required_fields if not reference[field]
@@ -79,7 +82,6 @@ def validate_book_data(form):
     """Return a cleaned book and an error message, if the data is invalid."""
     return _validate_reference(
         form,
-        ("cite_key", "author", "title", "year", "publisher"),
         ("cite_key", "author", "title", "year", "publisher"),
     )
 
@@ -106,7 +108,6 @@ def validate_conference_article_data(form):
     """Return cleaned conference article data and an error message."""
     return _validate_reference(
         form,
-        ("cite_key", "author", "title", "year", "booktitle"),
         ("cite_key", "author", "title", "year", "booktitle"),
     )
 
