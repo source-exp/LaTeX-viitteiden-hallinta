@@ -2,6 +2,7 @@
 
 ## Dokumentaatio
 
+- [Projektin kulkuraportti](raportti.md)
 - [Pelisäännöt](docs/pelisaannot.md)
 - [Backlogit](https://github.com/users/source-exp/projects/1)
 - [Lisenssi](LICENSE)
